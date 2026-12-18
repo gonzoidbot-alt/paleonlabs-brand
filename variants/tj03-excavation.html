@@ -35,21 +35,21 @@ header{background:linear-gradient(rgba(11,9,7,.9),transparent);position:fixed;to
 #gauge .tick{position:absolute;right:10px;font-size:9px;letter-spacing:.12em;color:var(--mute);white-space:nowrap;transform:translateY(-50%);text-transform:uppercase;font-weight:600}
 #gauge .tick::after{content:"";position:absolute;right:-10px;top:50%;width:8px;height:1px;background:var(--mute)}
 #gauge .tick.on{color:var(--amber)}
-#read{position:fixed;left:4vw;bottom:26px;text-shadow:0 2px 14px #000;z-index:20;font-variant-numeric:tabular-nums}
-#read b{display:flex;align-items:baseline;gap:2px;font-size:clamp(34px,5vw,64px);font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:1}
-#read span{font-size:11px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase;font-weight:600}
+#read{position:fixed;right:3vw;bottom:24px;text-align:right;text-shadow:0 2px 14px #000;z-index:20;font-variant-numeric:tabular-nums}
+#read b{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;font-size:clamp(34px,5vw,64px);font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:1}
+#read>span{display:block;font-size:11px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase;font-weight:600}
 #read em{font-style:normal;color:var(--amber)}
 main{position:relative;z-index:10}
-section{min-height:120vh;padding:16vh 4vw 12vh;display:flex;flex-direction:column;justify-content:center}
-section.hero{min-height:110vh;justify-content:flex-end;padding-bottom:22vh}
+section{min-height:120vh;padding:16vh max(4vw,24px) 12vh 4vw;display:flex;flex-direction:column;justify-content:center}
+section.hero{min-height:100vh;min-height:100svh;justify-content:flex-end;padding-top:14vh;padding-bottom:max(15vh,110px);background:linear-gradient(90deg,rgba(11,9,7,.6),rgba(11,9,7,.15) 50%,transparent)}
 .marker{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:22px}
 .marker::before{content:"";width:60px;height:1px;background:var(--amber)}
 .marker::after{content:"";width:8px;height:8px;border:1px solid var(--amber);transform:rotate(45deg)}
-h1{font-size:clamp(52px,11vw,170px);font-weight:900;font-stretch:75%;line-height:.86;letter-spacing:-.03em;text-transform:uppercase;max-width:12ch;text-shadow:0 4px 40px rgba(0,0,0,.7)}
+h1{font-size:clamp(44px,min(10vw,15vh),160px);font-weight:900;font-stretch:75%;line-height:.86;letter-spacing:-.03em;text-transform:uppercase;max-width:12ch;text-shadow:0 4px 40px rgba(0,0,0,.7)}
 h1 span{color:var(--amber)}
 h2{font-size:clamp(38px,6.5vw,96px);font-weight:850;font-stretch:78%;line-height:.92;letter-spacing:-.02em;text-transform:uppercase;max-width:14ch;text-shadow:0 4px 30px rgba(0,0,0,.8)}
-.lede{max-width:46ch;margin-top:26px;font-size:clamp(16px,1.5vw,20px);line-height:1.5;color:#dccdb5;text-shadow:0 2px 16px rgba(0,0,0,.9)}
-.btns{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.lede{max-width:46ch;margin-top:20px;font-size:clamp(16px,1.5vw,20px);line-height:1.5;color:#dccdb5;text-shadow:0 2px 16px rgba(0,0,0,.9)}
+.btns{display:flex;gap:14px;margin-top:26px;flex-wrap:wrap}
 .ghost{color:var(--ink);border:1px solid var(--line);padding:11px 18px;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:rgba(11,9,7,.5);transition:border-color .2s}
 .ghost:hover{border-color:var(--amber)}
 .panelrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:40px;max-width:900px;background:var(--line);border:1px solid var(--line)}
@@ -83,7 +83,8 @@ footer{position:relative;z-index:10;padding:40px 4vw 90px;font-size:11px;letter-
 #hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);transition:opacity .5s;text-align:center}
 #hint::after{content:"";display:block;margin:8px auto 0;width:1px;height:28px;background:linear-gradient(var(--amber),transparent);animation:dr 1.6s infinite}
 @keyframes dr{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-@media(max-width:760px){#gauge{display:none}.panelrow{grid-template-columns:1fr}section{padding-top:14vh}#read b{font-size:32px}header .cta{padding:9px 12px}}
+@media(min-width:761px){main section{padding-right:190px}}
+@media(max-width:760px){#read{right:16px;bottom:14px}#gauge{display:none}.panelrow{grid-template-columns:1fr}section{padding-top:14vh}#read b{font-size:32px}header .cta{padding:9px 12px}}
 @media(prefers-reduced-motion:reduce){.rv{transition:none;opacity:1;transform:none}#hint::after{animation:none}}
 </style>
 </head>
@@ -110,14 +111,14 @@ footer{position:relative;z-index:10;padding:40px 4vw 90px;font-size:11px;letter-
 
 <main>
   <section class="hero" id="s0">
-    <div class="marker">-0.4m · Surface</div>
+    <div class="marker">0.0 m · Surface</div>
     <h1>Dig past <span>the claim.</span></h1>
     <p class="lede">PaleonLabs authenticates and dates fossils with synchrotron X-ray tomography, an AI authenticity engine and geological context mapping — then certifies the result with a digital signature.</p>
     <div class="btns"><a class="cta" href="https://paleonlabs.com" style="padding:14px 22px">Authenticate a specimen</a><a class="ghost" href="#s2">Read the method</a></div>
   </section>
 
   <section id="s1">
-    <div class="marker rv">-1.1m · Topsoil → Sandstone</div>
+    <div class="marker rv">-1.1 m · Topsoil → Sandstone</div>
     <h2 class="rv">Three numbers. No hedging.</h2>
     <div class="panelrow rv">
       <div class="stat"><b>99.8<small>%</small></b><h3>Accuracy</h3><p>Measured accuracy of PaleonLabs authentication and dating.</p></div>
@@ -127,7 +128,7 @@ footer{position:relative;z-index:10;padding:40px 4vw 90px;font-size:11px;letter-
   </section>
 
   <section id="s2" class="right">
-    <div class="marker rv">-2.1m · Sandstone</div>
+    <div class="marker rv">-2.1 m · Sandstone</div>
     <h2 class="rv">Five strata of proof.</h2>
     <ol class="steps rv">
       <li><b>X-ray tomography</b><p>Synchrotron CT scans the specimen at 0.04μm, exposing internal structure the surface hides.</p></li>
@@ -139,20 +140,20 @@ footer{position:relative;z-index:10;padding:40px 4vw 90px;font-size:11px;letter-
   </section>
 
   <section id="s3">
-    <div class="marker rv">-3.4m · Shale</div>
+    <div class="marker rv">-3.4 m · Shale</div>
     <h2 class="rv">Signed. Archived. Defensible.</h2>
     <p class="lede rv">Every record ships with a digital signature from the Chief Stratigrapher, a downloadable PDF report, a specimen dashboard with scan, score and context, and a geological context map.</p>
     <div class="who rv"><span>Collectors</span><span>Auction houses</span><span>Museums</span><span>Paleontologists</span></div>
   </section>
 
   <section id="s4" class="right" style="min-height:100vh">
-    <div class="marker rv">-3.8M Years ago · Bone bed</div>
+    <div class="marker rv">3.8 Ma · Bone bed</div>
     <h2 class="rv">Something is<br>down here.</h2>
     <p class="lede rv">Keep going. The record is at the bottom.</p>
   </section>
 
   <section id="s5" style="min-height:140vh;justify-content:center">
-    <div class="marker rv">-5.2m · Specimen revealed</div>
+    <div class="marker rv">-5.2 m · Specimen revealed</div>
     <h2 class="rv">The PaleonScore.</h2>
     <p class="lede rv">One composite grade built from three qualities. Every certified specimen carries its PaleonScore.</p>
     <div class="score" id="score">
@@ -182,7 +183,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.rv,#score').forEach(el=>io.observe(el));
 const ticks=[...document.querySelectorAll('.tick')];
 function hud(p){
-  $('#depth').textContent='-'+(p*DEPTH_M).toFixed(1);
+  const dv=p*DEPTH_M;$('#depth').textContent=dv<.05?'0.0':'-'+dv.toFixed(1);
   let s=strata[0][1];for(const[a,n]of strata)if(p>=a)s=n;$('#strat').textContent=s;
   $('#gfill').style.height=(p*100)+'%';
   ticks.forEach(t=>t.classList.toggle('on',p>=+t.dataset.p-.01));
@@ -199,10 +200,10 @@ async function boot(){
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setSize(innerWidth,innerHeight,false);
   renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.5;
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x0b0907);
-  scene.fog=new THREE.FogExp2(0x0b0907,.052);
+  scene.fog=new THREE.FogExp2(0x0b0907,.04);
   const cam=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,120);
 
   // procedural sediment textures
@@ -217,10 +218,10 @@ async function boot(){
     for(let i=0;i<(opt.peb||0);i++){const x=r()*W,y=r()*H,rad=1+r()*(opt.pr||5);g.fillStyle=`rgba(${opt.pc||'30,24,18'},${.25+r()*.4})`;g.beginPath();g.ellipse(x,y,rad*1.5,rad,r()*3,0,7);g.fill()}
     const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
   const zones=[
-    {name:'dirt',  col:'#4a2f1b',grain:60,rough:1,  opt:{seed:3,peb:90,pr:4,bands:6},  y0:0},
-    {name:'sand',  col:'#b58a55',grain:42,rough:.95,opt:{seed:11,bands:34,bh:3,bc:'120,80,40'},y0:-13},
-    {name:'shale', col:'#4b4741',grain:26,rough:.6, opt:{seed:19,bands:60,bh:2,bc:'0,0,0'},y0:-26},
-    {name:'bone',  col:'#3a2417',grain:50,rough:.85,opt:{seed:29,peb:60,pc:'214,196,160',pr:3,bands:12,bc:'255,150,60'},y0:-39}
+    {name:'dirt',  col:'#7a4d2a',grain:60,rough:1,  opt:{seed:3,peb:90,pr:4,bands:6},  y0:0},
+    {name:'sand',  col:'#c8965a',grain:42,rough:.95,opt:{seed:11,bands:34,bh:3,bc:'120,80,40'},y0:-13},
+    {name:'shale', col:'#6a645b',grain:26,rough:.6, opt:{seed:19,bands:60,bh:2,bc:'0,0,0'},y0:-26},
+    {name:'bone',  col:'#5a3720',grain:50,rough:.85,opt:{seed:29,peb:60,pc:'214,196,160',pr:3,bands:12,bc:'255,150,60'},y0:-39}
   ];
   const slabs=[];
   const SLABS_PER=4,GAP=3.2;
@@ -228,13 +229,14 @@ async function boot(){
     const tex=sedTex(z.col,z.grain,z.opt);
     for(let k=0;k<SLABS_PER;k++){
       const th=2.3+((k*7+zi*3)%4)*.18, y=z.y0-k*GAP-1.0;
-      const tone=new THREE.Color(z.col).offsetHSL((k-1.5)*.004,0,(k-1.5)*.025);
-      const m=new THREE.MeshStandardMaterial({map:tex,color:tone.multiplyScalar(1.8),roughness:z.rough,metalness:zi===2?.18:0,transparent:true});
+      const tone=new THREE.Color(z.col).offsetHSL((k-1.5)*.012,(k%2?.05:-.04),(k-1.5)*.07);
+      const m=new THREE.MeshStandardMaterial({map:tex,color:tone.multiplyScalar(1.8),roughness:z.rough,metalness:zi===2?.18:0,transparent:true,emissive:new THREE.Color(z.col).multiplyScalar(.22)});
       const t2=tex.clone();t2.repeat.set(6,2);t2.needsUpdate=true;m.map=t2;
       const mesh=new THREE.Mesh(new THREE.BoxGeometry(40,th,10),m);
       mesh.position.set(0,y,-6);
+      const edge=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),new THREE.LineBasicMaterial({color:0xffb870,transparent:true,opacity:.55}));mesh.add(edge);
       scene.add(mesh);
-      slabs.push({mesh,y,dir:k%2?1:-1,m,zi});
+      slabs.push({mesh,y,dir:k%2?1:-1,m,zi,edge});
     }
   });
   // cross-section back wall: banded gradient read from shared stratum list
@@ -295,7 +297,7 @@ async function boot(){
   // pointer parallax
   let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
   addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();layout()});
-  function layout(){cam.position.z=innerWidth<760?9:7}
+  let baseZ=7;function layout(){baseZ=innerWidth<760?9:7}
   layout();
 
   document.body.classList.add('gl-ok');
@@ -307,8 +309,9 @@ async function boot(){
     const p=prog,cy=-p*TOTAL+1.5;
     const arrive=ease(Math.min(1,Math.max(0,(p-.86)/.14)));
     // camera looks down-forward, levels out and swings to the fossil at the end
-    const look=new THREE.Vector3(arrive*(FX-2.6)+mx*.6, cy-2.6*(1-arrive)+arrive*(FY-cy+.2)-my*.5, 0);
-    cam.position.set(arrive*-.8+mx*.7,cy-my*.4,cam.position.z);
+    const intro=1-ease(Math.min(1,p/.1));
+    const look=new THREE.Vector3(arrive*(FX-2.6)+mx*.6, cy-2.6*(1-arrive)-intro*7.5+arrive*(FY-cy+.2)-my*.5, 0);
+    cam.position.set(arrive*-.8+mx*.7,cy-my*.4-intro*.6,baseZ+intro*9);
     cam.lookAt(look);
     lamp.position.set(cam.position.x-1,cam.position.y+1.2,cam.position.z-1.5);
     // peel layers as camera passes
@@ -318,7 +321,7 @@ async function boot(){
       s.mesh.position.x=s.dir*e*26;
       s.mesh.rotation.z=s.dir*e*.12;
       s.mesh.position.y=s.y+e*1.2;
-      s.m.opacity=1-Math.pow(e,.8);
+      s.m.opacity=1-Math.pow(e,.8);s.edge.material.opacity=.55*s.m.opacity;
       s.mesh.visible=s.m.opacity>.01;
     }
     // reveal
@@ -328,7 +331,7 @@ async function boot(){
     fossil.rotation.y=-.35+Math.sin(time*.4)*.18+mx*.25;fossil.rotation.x=.05-my*.12;
     bm.emissiveIntensity=.15+arrive*.9;
     dust.position.y=Math.sin(time*.2)*.3;dust.rotation.y=time*.01;
-    scene.fog.density=.052-arrive*.02;
+    scene.fog.density=.04-arrive*.015-intro*.012;
     hud(p);
     renderer.render(scene,cam);
     requestAnimationFrame(frame);

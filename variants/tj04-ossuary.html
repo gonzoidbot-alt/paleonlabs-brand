@@ -211,7 +211,7 @@ try{
   const bone=new THREE.MeshStandardMaterial({color:0xe8dfc8,roughness:.55,metalness:.05});
   const brass=new THREE.MeshStandardMaterial({color:0xb8924a,roughness:.3,metalness:.85});
   const dark=new THREE.MeshStandardMaterial({color:0xcfc3a4,roughness:.7,metalness:.05});
-  const rmat=new Map([bone,brass,dark].map(m=>{const c=m.clone();c.transparent=true;c.opacity=.45;return [m,c]}));
+  const rmat=new Map([bone,brass,dark].map(m=>{const c=m.clone();c.transparent=true;c.opacity=.55;c.depthWrite=false;c.emissive=c.color.clone().multiplyScalar(.35);return [m,c]}));
 
   const gBody=new THREE.CylinderGeometry(.3,.34,.36,18).rotateZ(Math.PI/2);
   const gArch=new THREE.TorusGeometry(.26,.07,10,24).rotateY(Math.PI/2);
@@ -262,10 +262,10 @@ try{
     const mm=i%9===0?brass:bone;
     const a=new THREE.Mesh(gShard,mm),b=new THREE.Mesh(gShard,rmat.get(mm));
     const s=rnd(.25,.9);a.scale.setScalar(s);b.scale.setScalar(s);
-    const o={a,b,pos:new THREE.Vector3(rnd(-14,14),rnd(.3,10),rnd(-12,4)),v:new THREE.Vector3(rnd(-.1,.1),rnd(-.03,.05),rnd(-.05,.05)),r:new THREE.Vector3(rnd(-.5,.5),rnd(-.5,.5),rnd(-.5,.5))};
+    const o={sz:s,a,b,pos:new THREE.Vector3(rnd(-14,14),rnd(.3,10),rnd(-12,4)),v:new THREE.Vector3(rnd(-.1,.1),rnd(-.03,.05),rnd(-.05,.05)),r:new THREE.Vector3(rnd(-.5,.5),rnd(-.5,.5),rnd(-.5,.5))};
     world.add(a);mirror.add(b);shards.push(o);}
 
-  const floor=new THREE.Mesh(new THREE.CircleGeometry(16,64).rotateX(-Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x0c110e,roughness:.12,metalness:.1,transparent:true,opacity:.5,clearcoat:1}));
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(16,64).rotateX(-Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x0c110e,roughness:.12,metalness:.1,transparent:true,opacity:.28,clearcoat:1,depthWrite:false}));
   floor.position.y=-.005;scene.add(floor);
   [5.5,8,11].forEach((r,k)=>{const ring=new THREE.Mesh(new THREE.RingGeometry(r,r+.015,128).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xb8924a,transparent:true,opacity:.35-.08*k}));ring.position.y=.002;scene.add(ring)});
   [-1,1].forEach(s=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.5,16),brass);c.position.set(s*(SPAN/2+.7),.25,0);scene.add(c)});
@@ -291,9 +291,17 @@ try{
   const qa=new THREE.Quaternion(),tq=new THREE.Quaternion(),te=new THREE.Euler(),tmp=new THREE.Vector3();
   const names=['Atlas','Axis','Cervical','Thoracic','Lumbar','Sacral','Caudal'];
   let hov=null;
+  const rects=[];const pv=new THREE.Vector3();
+  const sel=['.hero h1','.hero p','.hero .plate','.hero .acts','#score','header'];
+  function readRects(){rects.length=0;for(const q of sel){const e=document.querySelector(q);if(!e)continue;const r=e.getBoundingClientRect();if(q==='#score'&&!e.classList.contains('on')){}rects.push([r.left,r.top,r.right,r.bottom])}}
+  const FADE=110;
+  function occ(v){pv.copy(v).project(cam);if(pv.z>1)return 0;const x=(pv.x*.5+.5)*innerWidth,y=(-pv.y*.5+.5)*innerHeight;let o=0;
+    for(const r of rects){const dx=Math.max(r[0]-x,0,x-r[2]),dy=Math.max(r[1]-y,0,y-r[3]);const d=Math.hypot(dx,dy);o=Math.max(o,1-Math.min(1,d/FADE))}return o}
+  const mv=new THREE.Vector3();
   function frame(){
     const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;
     if(time>.9||reduce)T=Math.max(0,Math.min(maxD,T+dir*dt));
+    readRects();
     let sum=0;
     for(const p of pieces){
       const k=Math.max(0,Math.min(1,(T-p.delay)/DUR)),e=ease(k);sum+=k;
@@ -303,14 +311,18 @@ try{
       qa.copy(p.sq);
       if(k<1){const sp=dr*time*.35;te.set(p.spin.x*sp,p.spin.y*sp,p.spin.z*sp);qa.multiply(tq.setFromEuler(te))}
       qa.slerp(p.endQ,e);
-      const sc=p.kind==='r'?(.2+.8*e):(p.scale*(.7+.3*e));
-      for(const g of [p.g,p.mg]){g.position.copy(tmp);g.quaternion.copy(qa);g.scale.setScalar(sc)}
+      let sc=p.kind==='r'?(.2+.8*e):(p.scale*(.7+.3*e));
+      mv.copy(tmp);mv.y=-mv.y;
+      const tgt=1-Math.max(occ(tmp),occ(mv));p.fo=(p.fo===undefined?tgt:p.fo+(tgt-p.fo)*Math.min(1,dt*6));
+      const fs=Math.max(.0001,p.fo*p.fo*(3-2*p.fo));
+      for(const g of [p.g,p.mg]){g.position.copy(tmp);g.quaternion.copy(qa);g.scale.setScalar(sc*fs);g.visible=fs>.03}
     }
     const prog=sum/pieces.length;
     for(const s of shards){
       s.pos.addScaledVector(s.v,dt*3);
       if(Math.abs(s.pos.x)>15)s.v.x*=-1;if(s.pos.y>11||s.pos.y<.3)s.v.y*=-1;if(s.pos.z>5||s.pos.z<-13)s.v.z*=-1;
-      for(const m of [s.a,s.b]){m.position.copy(s.pos);m.rotation.x+=s.r.x*dt;m.rotation.y+=s.r.y*dt}
+      mv.copy(s.pos);mv.y=-mv.y;const tg=1-Math.max(occ(s.pos),occ(mv));s.fo=(s.fo===undefined?tg:s.fo+(tg-s.fo)*Math.min(1,dt*6));
+      for(const m of [s.a,s.b]){m.position.copy(s.pos);m.rotation.x+=s.r.x*dt;m.rotation.y+=s.r.y*dt;m.scale.setScalar(s.sz*Math.max(.0001,s.fo));m.visible=s.fo>.03}
     }
     const pct=Math.round(prog*100);
     $('hud-st').textContent=(pct>=99?'Assembled':pct<=1?'Fragments':(dir>0?'Assembling':'Dispersing'))+' · '+pct+'%';
@@ -331,6 +343,7 @@ try{
         const t_=$('tip');t_.style.left=mx+'px';t_.style.top=my+'px';t_.style.opacity=1;el.style.cursor='pointer'}
       else{hov=null;$('tip').style.opacity=0;el.style.cursor=''}}
     else $('tip').style.opacity=0;
+    if(innerWidth>980){cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.16,innerHeight*.05,innerWidth,innerHeight)}else cam.clearViewOffset();
     renderer.render(scene,cam);requestAnimationFrame(frame);
   }
   frame();
