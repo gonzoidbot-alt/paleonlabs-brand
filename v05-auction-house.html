@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — The Science of History, The Tech of Tomorrow</title>
+<meta name="description" content="AI-powered fossil authentication and dating. PaleonScore, synchrotron CT at 0.04 μm, certification signed by the Chief Stratigrapher. Concept v5 — Auction House.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ox:#4a0e17;--ox2:#2e070d;--ox3:#6b1520;--cream:#f4ead5;--cream2:#e9dcbd;--ink:#2a0c10;--gold:#b88a2f;--goldl:#d9b45e}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cormorant Garamond',Georgia,serif;background:var(--cream);color:var(--ink);font-size:19px;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Playfair Display',Didot,'Bodoni 72',Georgia,serif;font-weight:700;line-height:1.08;letter-spacing:-.01em}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+a{color:inherit}
+.topbar{background:var(--ox2);color:var(--goldl);font:500 11px/1 'Playfair Display',serif;letter-spacing:.3em;text-transform:uppercase;text-align:center;padding:11px 10px;border-bottom:1px solid #000}
+nav.mast{background:var(--ox);color:var(--cream);position:sticky;top:0;z-index:20;border-bottom:3px double var(--gold)}
+nav.mast .wrap{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{font-family:'Playfair Display',serif;font-size:25px;font-weight:900;letter-spacing:.14em;text-decoration:none}
+.logo i{font-weight:400;font-style:italic;color:var(--goldl);letter-spacing:.04em}
+nav ul{display:flex;gap:26px;list-style:none;font:500 12px 'Playfair Display',serif;letter-spacing:.2em;text-transform:uppercase}
+nav ul a{text-decoration:none;opacity:.85;padding:6px 0;border-bottom:1px solid transparent}
+nav ul a:hover{opacity:1;border-color:var(--goldl)}
+.btn{display:inline-block;font:700 12px 'Playfair Display',serif;letter-spacing:.24em;text-transform:uppercase;text-decoration:none;padding:16px 30px;background:var(--gold);color:var(--ox2);border:1px solid var(--goldl);transition:.25s}
+.btn:hover{background:var(--goldl);transform:translateY(-2px)}
+.btn.o{background:transparent;color:var(--cream);border-color:var(--cream)}
+.btn.o:hover{background:var(--cream);color:var(--ox)}
+.hero{background:radial-gradient(ellipse at 70% 30%,var(--ox3),var(--ox) 50%,var(--ox2));color:var(--cream);padding:90px 0 100px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:18px;border:1px solid rgba(217,180,94,.45);pointer-events:none}
+.hero:after{content:"";position:absolute;inset:26px;border:1px solid rgba(217,180,94,.2);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:50px;align-items:center;position:relative;z-index:2}
+.sale{font:500 12px 'Playfair Display',serif;letter-spacing:.35em;text-transform:uppercase;color:var(--goldl);margin-bottom:26px}
+.hero h1{font-size:clamp(44px,6.2vw,86px);font-weight:900}
+.hero h1 em{font-weight:400;color:var(--goldl)}
+.hero .tag{font:italic 400 26px 'Playfair Display',serif;margin:26px 0 18px;color:var(--cream2)}
+.hero p.lead{max-width:560px;opacity:.88;margin-bottom:36px}
+.cta{display:flex;gap:16px;flex-wrap:wrap}
+.hero-card{background:var(--cream);color:var(--ink);padding:34px 30px;border:1px solid var(--goldl);box-shadow:0 0 0 6px var(--ox2),0 0 0 7px var(--goldl),0 30px 60px rgba(0,0,0,.5);text-align:center}
+.lotline{font:700 11px 'Playfair Display',serif;letter-spacing:.3em;color:var(--ox3);margin-bottom:12px}
+.hero-card .tooth{width:130px;height:auto;margin:10px auto;display:block}
+.hero-card h3{font-size:25px;margin:6px 0 14px}
+.hero-card .row{display:flex;justify-content:space-between;font-size:17px;padding:6px 0;border-bottom:1px dotted rgba(74,14,23,.4)}
+.hero-card .row b{font-family:'Playfair Display',serif}
+.hero-card .acc{margin-top:16px;font:italic 15px 'Playfair Display',serif;color:var(--ox3)}
+.ticker{background:var(--cream2);border-bottom:1px solid rgba(74,14,23,.25);padding:18px 0}
+.ticker .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font:500 12px 'Playfair Display',serif;letter-spacing:.22em;text-transform:uppercase;color:var(--ox)}
+.ticker span:before{content:"◆ ";color:var(--gold)}
+.intro{padding:90px 0 80px;text-align:center}
+.intro h2{font-size:clamp(30px,4vw,50px);max-width:820px;margin:0 auto 20px}
+.intro p{max-width:700px;margin:0 auto;font-size:21px}
+.aud{display:grid;grid-template-columns:repeat(4,1fr);margin-top:50px;border:1px solid var(--ox)}
+.aud div{padding:26px 18px;border-right:1px solid var(--ox);font:700 14px 'Playfair Display',serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ox)}
+.aud div:last-child{border:0}
+.aud small{display:block;font:italic 400 15px 'Cormorant Garamond',serif;letter-spacing:0;text-transform:none;margin-top:6px;color:#5a2a30}
+.lot{padding:96px 0;position:relative}
+.lot.cream{background:var(--cream)}
+.lot.cream.alt{background:#f0e4c9}
+.lot.oxblood{background:linear-gradient(160deg,var(--ox),var(--ox2));color:var(--cream)}
+.lot+.lot{border-top:1px solid rgba(184,138,47,.5)}
+.lot-head{display:flex;gap:34px;align-items:center;margin-bottom:46px;border-bottom:1px solid rgba(184,138,47,.6);padding-bottom:30px}
+.lotno{width:112px;height:112px;border:2px solid var(--gold);display:grid;place-items:center;text-align:center;flex:none;position:relative}
+.lotno:before{content:"";position:absolute;inset:5px;border:1px solid var(--gold);opacity:.6}
+.lotno span{font:700 11px 'Playfair Display',serif;letter-spacing:.4em;display:block;margin-bottom:-14px;color:var(--gold);margin-top:14px}
+.lotno b{font:900 38px 'Playfair Display',serif;font-variant-numeric:lining-nums}
+.kick{font:500 12px 'Playfair Display',serif;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.lot h2{font-size:clamp(30px,4.4vw,56px)}
+.lot-grid{display:grid;grid-template-columns:1.4fr .6fr;gap:60px;align-items:start}
+.lot-body p{margin-bottom:18px;max-width:660px}
+.drop{font-size:23px;line-height:1.5}
+.drop:first-letter{font:900 3.6em/.8 'Playfair Display',serif;float:left;padding:6px 12px 0 0;color:var(--gold)}
+.lot-body em{color:var(--ox3);font-weight:600}
+.oxblood em{color:var(--goldl)!important}
+.est{border:1px solid var(--gold);padding:28px 24px;position:relative;background:rgba(184,138,47,.08)}
+.est:before{content:"";position:absolute;inset:5px;border:1px solid rgba(184,138,47,.4);pointer-events:none}
+.est-l{font:700 11px 'Playfair Display',serif;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);text-align:center;margin-bottom:16px}
+.est-row{display:flex;align-items:baseline;gap:8px;padding:9px 0;font-size:17px}
+.est-row i{flex:1;border-bottom:1px dotted currentColor;opacity:.45;transform:translateY(-4px)}
+.est-row b{font:700 21px 'Playfair Display',serif;font-variant-numeric:lining-nums}
+.est-n{font:italic 15px/1.45 'Cormorant Garamond',serif;margin-top:14px;opacity:.8;text-align:center}
+.tooth-frame{margin-top:30px;padding:30px;background:var(--ox);text-align:center;border:1px solid var(--gold);box-shadow:inset 0 0 0 6px var(--ox),inset 0 0 0 7px var(--gold)}
+.tooth-frame .tooth{height:240px;width:auto}
+.cap{color:var(--cream2);font:italic 14px 'Cormorant Garamond',serif;margin:10px auto 0!important;max-width:none!important}
+.seal-grid{display:grid;grid-template-columns:300px 1fr;gap:60px;align-items:center}
+.seal{width:260px;filter:drop-shadow(0 18px 18px rgba(0,0,0,.55));transform:rotate(-8deg);justify-self:center;animation:stamp 1.2s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes stamp{from{transform:rotate(-8deg) scale(1.5);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
+.rule{list-style:none;margin-top:20px;border-top:1px solid rgba(217,180,94,.5)}
+.rule li{padding:13px 0;border-bottom:1px solid rgba(217,180,94,.35);font:500 13px 'Playfair Display',serif;letter-spacing:.18em;text-transform:uppercase}
+.rule li:before{content:"❖ ";color:var(--goldl)}
+.acc-band{background:var(--cream);padding:90px 0;text-align:center;border-top:3px double var(--gold)}
+.acc-band .big{font:900 clamp(90px,16vw,200px)/1 'Playfair Display',serif;color:var(--ox);font-variant-numeric:lining-nums}
+.acc-band .big sup{font-size:.4em;color:var(--gold)}
+.acc-band p.t{max-width:640px;margin:10px auto 0;font-size:21px}
+.sc{display:flex;justify-content:center;gap:40px;margin-top:44px;flex-wrap:wrap}
+.sc div{text-align:center;min-width:150px;padding-top:14px;border-top:2px solid var(--gold)}
+.sc b{font:900 36px 'Playfair Display',serif;display:block;color:var(--ox3)}
+.sc span{font:500 11px 'Playfair Display',serif;letter-spacing:.3em;text-transform:uppercase}
+.conditions{background:var(--cream2);padding:80px 0}
+.conditions h2{text-align:center;font-size:36px;margin-bottom:40px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.cols div{border-top:3px solid var(--ox);padding-top:18px}
+.cols h3{font-size:20px;margin-bottom:8px}
+.cols p{font-size:17px;line-height:1.5}
+.final{background:radial-gradient(ellipse at 50% 0,var(--ox3),var(--ox2) 70%);color:var(--cream);text-align:center;padding:120px 0}
+.final h2{font-size:clamp(38px,6vw,78px);margin-bottom:20px}
+.final h2 em{font-weight:400;color:var(--goldl)}
+.final p.t{max-width:560px;margin:0 auto 38px;font-size:21px;opacity:.9}
+.final .cta{justify-content:center}
+footer{background:#1c0407;color:var(--cream2);padding:50px 0 34px;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;align-items:center}
+footer .logo{color:var(--cream)}
+footer small{font:500 11px 'Playfair Display',serif;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
+@media(max-width:900px){body{font-size:18px}nav ul{display:none}.hero .wrap,.lot-grid,.seal-grid{grid-template-columns:1fr}.aud,.cols{grid-template-columns:1fr 1fr}.lot-head{gap:20px}.lotno{width:84px;height:84px}.lotno b{font-size:28px}.lot{padding:64px 0}.seal{width:200px}}
+@media(max-width:520px){.aud,.cols{grid-template-columns:1fr}.aud div{border-right:0;border-bottom:1px solid var(--ox)}.hero{padding:60px 0}.wrap{padding:0 20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="tooth" viewBox="0 0 300 400">
+<path d="M60 40Q150 10 240 40Q262 150 226 250Q200 340 168 392Q150 400 132 392Q100 340 74 250Q38 150 60 40Z" fill="none" stroke="#c9a24b" stroke-width="2.5"/>
+<g fill="none" stroke="#c9a24b" stroke-opacity=".35">
+<path d="M66 74Q150 94 234 74"/><path d="M68 98Q150 118 232 98"/><path d="M70 122Q150 142 230 122"/><path d="M72 146Q150 166 228 146"/><path d="M74 170Q150 190 226 170"/><path d="M78 194Q150 214 222 194"/><path d="M84 218Q150 238 216 218"/><path d="M90 242Q150 262 210 242"/><path d="M98 266Q150 286 202 266"/><path d="M108 290Q150 308 192 290"/><path d="M118 314Q150 330 182 314"/><path d="M128 338Q150 350 172 338"/>
+</g>
+<path d="M92 50Q70 150 100 300" fill="none" stroke="#c9a24b" stroke-opacity=".25"/>
+<path d="M208 50Q230 150 200 300" fill="none" stroke="#c9a24b" stroke-opacity=".25"/>
+</symbol>
+</defs>
+</svg>
+
+<div class="topbar">Concept v5 · Auction House · Fossil Authentication &amp; Dating</div>
+<nav class="mast"><div class="wrap">
+<a class="logo" href="#top">PALEON<i>Labs</i></a>
+<ul><li><a href="#lot1">Score</a></li><li><a href="#lot2">Tomography</a></li><li><a href="#lot3">Authenticity</a></li><li><a href="#lot6">Certification</a></li></ul>
+<a class="btn" href="#consign">Submit a Specimen</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div>
+<p class="sale">The Catalogue of Record · Fossil Authentication</p>
+<h1>Unearthing<br>the <em>Incomputable.</em></h1>
+<p class="tag">The Science of History, The Tech of Tomorrow.</p>
+<p class="lead">PaleonLabs authenticates and dates fossils with AI, synchrotron tomography and geological context — and seals every finding with the signature of our Chief Stratigrapher. For collectors, auction houses, museums and paleontologists.</p>
+<div class="cta"><a class="btn" href="#consign">Submit a Specimen</a><a class="btn o" href="#lot1">View the Catalogue</a></div>
+</div>
+<div class="hero-card">
+<p class="lotline">LOT 001 · SPECIMEN FILE</p>
+<svg class="tooth" viewBox="0 0 300 400" style="background:#4a0e17;padding:10px;box-sizing:content-box"><use href="#tooth"/></svg>
+<h3>The T-Rex Tooth</h3>
+<div class="row"><span>Authenticity</span><b>≈ 99%</b></div>
+<div class="row"><span>Preservation</span><b>≈ 98%</b></div>
+<div class="row"><span>Rarity</span><b>≈ 95%</b></div>
+<p class="acc">PaleonScore · 99.8% accuracy</p>
+</div>
+</div></header>
+
+<div class="ticker"><div class="wrap"><span>Tomography 0.04 μm</span><span>AI Authenticity Engine</span><span>Geological Context</span><span>Carbon Dating</span><span>Signed Certification</span></div></div>
+
+<section class="intro"><div class="wrap">
+<p class="kick">Preface to the Sale</p>
+<h2>Every specimen deserves to be catalogued as a lot — with evidence behind it.</h2>
+<p>PaleonLabs turns a fossil into a verified record: scanned, analysed, dated, scored and certified. Read on, lot by lot.</p>
+<div class="aud"><div>Collectors<small>Know what you own</small></div><div>Auction Houses<small>Catalogue with confidence</small></div><div>Museums<small>Accession with evidence</small></div><div>Paleontologists<small>Cite the record</small></div></div>
+</div></section>
+
+<section class="lot cream" id="lot1"><div class="wrap">
+<div class="lot-head"><div class="lotno"><span>LOT</span><b>001</b></div><div><p class="kick">The Flagship Measure · PaleonScore</p><h2>The T-Rex Tooth</h2></div></div>
+<div class="lot-grid">
+<div class="lot-body">
+<p class="drop">Every specimen that passes through PaleonLabs leaves with a single composite figure: the <em>PaleonScore</em>. It brings authenticity, preservation and rarity into one number a collector, an auction house or a museum can read at a glance.</p>
+<p>Behind the score sits the full examination: tomography, the authenticity engine, geological context and carbon dating. Each lot that follows is one stage of that examination.</p>
+<div class="tooth-frame"><svg class="tooth" viewBox="0 0 300 400" role="img" aria-label="Line illustration of a fossil tooth"><use href="#tooth"/></svg><p class="cap">Fig. 1 — The specimen as catalogued, with growth lines.</p></div>
+</div>
+<aside class="est"><p class="est-l">Estimate</p>
+<div class="est-row"><span>Authenticity</span><i></i><b>≈ 99%</b></div>
+<div class="est-row"><span>Preservation</span><i></i><b>≈ 98%</b></div>
+<div class="est-row"><span>Rarity</span><i></i><b>≈ 95%</b></div>
+<p class="est-n">PaleonScore composite. Three measures, one catalogued figure.</p></aside>
+</div></div></section>
+
+<section class="lot oxblood" id="lot2"><div class="wrap">
+<div class="lot-head"><div class="lotno"><span>LOT</span><b>002</b></div><div><p class="kick">X-Ray Tomography · Synchrotron CT</p><h2>The Inner Structure</h2></div></div>
+<div class="lot-grid">
+<div class="lot-body">
+<p class="drop">What a bidder cannot see, we scan. PaleonLabs uses X-ray tomography at <em>0.04&nbsp;μm</em> resolution, with synchrotron CT, to read a specimen’s internal structure.</p>
+<p>The interior of the fossil is recorded in cross-section, so what lies beneath the surface can be set beside what is claimed about it.</p>
+</div>
+<aside class="est"><p class="est-l">Estimate</p>
+<div class="est-row"><span>Resolution</span><i></i><b>0.04 μm</b></div>
+<div class="est-row"><span>Method</span><i></i><b>Synchrotron CT</b></div>
+<p class="est-n">Scanned in cross-section.</p></aside>
+</div></div></section>
+
+<section class="lot cream alt" id="lot3"><div class="wrap">
+<div class="lot-head"><div class="lotno"><span>LOT</span><b>003</b></div><div><p class="kick">AI · Is It What It Is Said To Be?</p><h2>The Authenticity Engine</h2></div></div>
+<div class="lot-grid">
+<div class="lot-body">
+<p class="drop">Our AI authenticity engine examines the specimen and renders a verdict on the question every provenance file tries to answer: <em>is it genuine?</em></p>
+<p>Its finding feeds the authenticity component of the PaleonScore, and the service as a whole holds a stated accuracy of 99.8%.</p>
+</div>
+<aside class="est"><p class="est-l">Estimate</p>
+<div class="est-row"><span>Authenticity</span><i></i><b>≈ 99%</b></div>
+<div class="est-row"><span>Accuracy</span><i></i><b>99.8%</b></div>
+<p class="est-n">Machine verdict, stratigrapher-certified.</p></aside>
+</div></div></section>
+
+<section class="lot oxblood" id="lot4"><div class="wrap">
+<div class="lot-head"><div class="lotno"><span>LOT</span><b>004</b></div><div><p class="kick">Geological Context Mapping</p><h2>The Ground It Came From</h2></div></div>
+<div class="lot-grid">
+<div class="lot-body">
+<p class="drop">A fossil is only as meaningful as its place in the earth. Geological context mapping situates the specimen within its setting, so the object and the ground it came from tell a consistent story.</p>
+</div>
+<aside class="est"><p class="est-l">Estimate</p>
+<div class="est-row"><span>Context</span><i></i><b>Mapped</b></div>
+<p class="est-n">Object and ground, read together.</p></aside>
+</div></div></section>
+
+<section class="lot cream alt" id="lot5"><div class="wrap">
+<div class="lot-head"><div class="lotno"><span>LOT</span><b>005</b></div><div><p class="kick">Carbon Dating Precision</p><h2>The Age of Things</h2></div></div>
+<div class="lot-grid">
+<div class="lot-body">
+<p class="drop">Age is the headline of any lot. PaleonLabs applies carbon dating with precision, and places the result beside the tomography and the geological record, so no single number stands alone.</p>
+</div>
+<aside class="est"><p class="est-l">Estimate</p>
+<div class="est-row"><span>Dating</span><i></i><b>Carbon</b></div>
+<p class="est-n">A date supported by the whole file.</p></aside>
+</div></div></section>
+
+<section class="lot oxblood" id="lot6"><div class="wrap">
+<div class="lot-head"><div class="lotno"><span>LOT</span><b>006</b></div><div><p class="kick">Certification</p><h2>The Seal of the Chief Stratigrapher</h2></div></div>
+<div class="seal-grid">
+<svg class="seal" viewBox="0 0 200 200" role="img" aria-label="Wax seal">
+<defs><radialGradient id="wx" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#c0392b"/><stop offset=".55" stop-color="#8d1d22"/><stop offset="1" stop-color="#4a0b10"/></radialGradient>
+<path id="arc" d="M100 100 m-62 0 a62 62 0 1 1 124 0 a62 62 0 1 1 -124 0"/></defs>
+<path d="M100 4c20 0 28 10 46 14s34 14 38 34 8 30 8 48-6 28-8 46-18 30-36 36-30 12-48 12-30-6-48-12S18 160 14 142s-8-26-8-44 4-30 10-46S36 22 54 16 80 4 100 4Z" fill="url(#wx)"/>
+<circle cx="100" cy="100" r="80" fill="none" stroke="#e8b4a8" stroke-opacity=".35" stroke-width="1.5"/>
+<circle cx="100" cy="100" r="50" fill="none" stroke="#e8b4a8" stroke-opacity=".5"/>
+<text font-family="Playfair Display,serif" font-size="11" letter-spacing="3.2" fill="#f0c9bf"><textPath href="#arc">PALEONLABS · CHIEF STRATIGRAPHER · </textPath></text>
+<text x="100" y="118" text-anchor="middle" font-family="Playfair Display,serif" font-size="52" font-style="italic" fill="#f0c9bf" fill-opacity=".9">P</text>
+</svg>
+<div class="lot-body">
+<p class="drop">A finding becomes a document of record when it is signed. Each PaleonLabs certificate carries a <em>digital signature</em> from our Chief Stratigrapher — the wax seal of the modern catalogue.</p>
+<p>The certificate travels with the specimen: to auction, to a collection, or to a museum drawer.</p>
+<ul class="rule"><li>Digital signature — Chief Stratigrapher</li><li>PDF report for every certified specimen</li><li>Specimen dashboard for the full record</li></ul>
+</div></div></div></section>
+
+<section class="lot cream" id="lot7"><div class="wrap">
+<div class="lot-head"><div class="lotno"><span>LOT</span><b>007</b></div><div><p class="kick">PDF Reports · Specimen Dashboards</p><h2>The Catalogue Entry</h2></div></div>
+<div class="lot-grid">
+<div class="lot-body">
+<p class="drop">The finished file comes in two forms: a <em>PDF report</em> for the printed catalogue and the bidder’s folder, and a <em>specimen dashboard</em> for ongoing reference.</p>
+<p>Collectors keep a living record of each piece. Auction houses attach the document to the sale. Museums and paleontologists cite it.</p>
+</div>
+<aside class="est"><p class="est-l">Estimate</p>
+<div class="est-row"><span>Report</span><i></i><b>PDF</b></div>
+<div class="est-row"><span>Record</span><i></i><b>Dashboard</b></div>
+<p class="est-n">Documentation worthy of the object.</p></aside>
+</div></div></section>
+
+<section class="acc-band"><div class="wrap">
+<p class="kick">Conditions of Sale · Our Accuracy</p>
+<div class="big">99.8<sup>%</sup></div>
+<p class="t">Stated accuracy across the PaleonLabs service — the figure our Chief Stratigrapher signs behind.</p>
+<div class="sc"><div><b>≈ 99%</b><span>Authenticity</span></div><div><b>≈ 98%</b><span>Preservation</span></div><div><b>≈ 95%</b><span>Rarity</span></div><div><b>0.04 μm</b><span>CT Resolution</span></div></div>
+</div></section>
+
+<section class="conditions"><div class="wrap">
+<h2>The Order of Examination</h2>
+<div class="cols">
+<div><h3>I. Scan</h3><p>X-ray tomography and synchrotron CT read the specimen from within.</p></div>
+<div><h3>II. Analyse</h3><p>The AI authenticity engine renders a verdict on the specimen.</p></div>
+<div><h3>III. Place &amp; Date</h3><p>Geological context mapping and carbon dating fix where and when.</p></div>
+<div><h3>IV. Certify</h3><p>Digitally signed by the Chief Stratigrapher; PDF report and dashboard follow.</p></div>
+</div></div></section>
+
+<section class="final" id="consign"><div class="wrap">
+<p class="kick">Consignment</p>
+<h2>Bring us the <em>specimen.</em></h2>
+<p class="t">Submit your fossil to PaleonLabs and receive a PaleonScore, a signed certificate and a full report.</p>
+<div class="cta"><a class="btn" href="https://paleonlabs.com">Visit PaleonLabs.com</a><a class="btn o" href="#top">Return to Lot 001</a></div>
+</div></section>
+
+<footer><div class="wrap"><a class="logo" href="#top">PALEON<i>Labs</i></a><small>Unearthing the Incomputable.</small><small>© PaleonLabs · paleonlabs.com</small></div></footer>
+</body>
+</html>

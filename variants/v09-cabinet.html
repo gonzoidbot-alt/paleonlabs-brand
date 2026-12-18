@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — The Collector's Cabinet</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101512;--cell:#151c18;--br:#b8893f;--cu:#c9743f;--tx:#d9d4c3;--mu:#8d9486}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 Inter,sans-serif;background-image:radial-gradient(ellipse at top,#18211c,transparent 60%)}
+.sc{font-variant:small-caps;letter-spacing:.18em;text-transform:lowercase;font-size:.8rem;color:var(--br)}
+h1,h2,h3,.n{font-family:'Cormorant Garamond',serif;font-weight:500}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 5vw;border-bottom:1px solid var(--br)}
+header b{font:600 1.4rem 'Cormorant Garamond',serif;letter-spacing:.12em;color:var(--br)}
+a.btn{display:inline-block;border:1px solid var(--br);color:var(--br);padding:12px 26px;text-decoration:none;font-variant:small-caps;letter-spacing:.16em;transition:.25s}
+a.btn:hover{background:var(--br);color:var(--bg)}
+.hero{text-align:center;padding:12vh 5vw 9vh;max-width:900px;margin:auto}
+.hero h1{font-size:clamp(2.6rem,7vw,5.2rem);line-height:1.05;margin:18px 0 22px;font-style:italic}
+.hero p{color:var(--mu);max-width:560px;margin:0 auto 34px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--br),transparent);margin:0 5vw}
+.wrap{max-width:1180px;margin:auto;padding:80px 5vw}
+.wrap>h2{text-align:center;font-size:2.2rem;margin:8px 0 44px}
+.wrap>.sc{display:block;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.cell{background:var(--cell);border:1px solid #3a3322;outline:1px solid #2a2418;outline-offset:-7px;padding:30px 26px 22px;display:flex;flex-direction:column;min-height:260px;position:relative}
+.cell:hover{border-color:var(--br)}
+.cell .no{position:absolute;top:12px;right:16px;font-size:.7rem;color:var(--cu);letter-spacing:.1em}
+.cell h3{font-size:1.5rem;margin:14px 0 8px;color:#ece5cf}
+.cell p{color:var(--mu);font-size:.92rem;flex:1}
+.label{margin-top:18px;border:1px solid var(--br);background:#e8dfc6;color:#2a2418;padding:7px 10px;font:italic .78rem 'Cormorant Garamond',serif;font-size:.9rem}
+.cell.big{grid-column:span 2}
+.sym{font:500 3rem 'Cormorant Garamond',serif;color:var(--cu);line-height:1}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:10px}
+.scores div{border-top:1px solid var(--br);padding-top:8px}
+.scores .n{font-size:2.6rem;color:var(--br);line-height:1.1}
+.cta{text-align:center;padding:90px 5vw}
+.cta h2{font-size:clamp(2rem,5vw,3.4rem);font-style:italic;margin-bottom:28px}
+footer{border-top:1px solid var(--br);padding:26px 5vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--mu);font-size:.85rem}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.cell.big{grid-column:auto}}
+</style></head><body>
+<header><b>PALEONLABS</b><a class="btn" href="#cta">Request Certification</a></header>
+<section class="hero"><span class="sc">Private Collection · Authenticated</span>
+<h1>Unearthing the Incomputable.</h1>
+<p>AI-powered fossil authentication and dating for collectors, auction houses, museums and paleontologists. The Science of History, The Tech of Tomorrow.</p>
+<a class="btn" href="#cta">Enter the Cabinet</a></section>
+<div class="rule"></div>
+<section class="wrap"><span class="sc">Gallery I · The Collection</span><h2>Eight Vitrines, One Verdict</h2>
+<div class="grid">
+<div class="cell big"><span class="no">No. 01</span><span class="sc">Composite Index</span><h3>The PaleonScore</h3><p>One composite grade for every specimen, drawn from three measures.</p>
+<div class="scores"><div><span class="n">~99%</span><br><span class="sc">Authenticity</span></div><div><span class="n">~98%</span><br><span class="sc">Preservation</span></div><div><span class="n">~95%</span><br><span class="sc">Rarity</span></div></div>
+<div class="label">Fig. 1 — PaleonScore, composite grade</div></div>
+<div class="cell"><span class="no">No. 02</span><div class="sym">99.8%</div><h3>Accuracy</h3><p>Verified accuracy across authentication and dating.</p><div class="label">Fig. 2 — Measured accuracy</div></div>
+<div class="cell"><span class="no">No. 03</span><span class="sc">Imaging</span><h3>X-ray Tomography</h3><p>Synchrotron CT resolving structure to 0.04μm, revealing what the surface conceals.</p><div class="label">Fig. 3 — Synchrotron CT, 0.04μm</div></div>
+<div class="cell"><span class="no">No. 04</span><span class="sc">Analysis</span><h3>AI Authenticity Engine</h3><p>Separates genuine specimens from restoration and forgery.</p><div class="label">Fig. 4 — Authenticity engine</div></div>
+<div class="cell"><span class="no">No. 05</span><span class="sc">Provenance</span><h3>Geological Context Mapping</h3><p>Places each specimen in its strata and setting of origin.</p><div class="label">Fig. 5 — Context map</div></div>
+<div class="cell"><span class="no">No. 06</span><span class="sc">Dating</span><h3>Carbon Dating Precision</h3><p>Age determination with exacting precision.</p><div class="label">Fig. 6 — Dating record</div></div>
+<div class="cell"><span class="no">No. 07</span><span class="sc">Certification</span><h3>Signed Certificate</h3><p>Digitally signed by our Chief Stratigrapher, with a full PDF report.</p><div class="label">Fig. 7 — Certificate &amp; PDF report</div></div>
+<div class="cell"><span class="no">No. 08</span><span class="sc">Catalogue</span><h3>Specimen Dashboards</h3><p>Every specimen, score and report kept together in one place.</p><div class="label">Fig. 8 — Specimen dashboard</div></div>
+</div></section>
+<div class="rule"></div>
+<section class="cta" id="cta"><span class="sc">Acquisitions Desk</span><h2>Add certainty to your collection.</h2><a class="btn" href="https://paleonlabs.com">Visit paleonlabs.com</a></section>
+<footer><span>© PaleonLabs</span><span class="sc">The Science of History, The Tech of Tomorrow.</span></footer>
+</body></html>

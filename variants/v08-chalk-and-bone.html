@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — The Science of History, The Tech of Tomorrow</title>
+<meta name="description" content="PaleonLabs authenticates and dates fossils for collectors, auction houses, museums and paleontologists: synchrotron CT, AI authenticity, geological context, carbon dating. 99.8% accuracy.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,100,0..1;1,9..144,300..800,100,0..1&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bone:#f6f1e6;--bone2:#efe7d4;--sand:#e4d5b4;--sand2:#d5c19a;--moss:#6b7c4b;--moss-d:#4a5934;--moss-l:#c9d2ad;--bark:#4a3f2e;--ink:#3a3226;--mute:#7a6e58}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bone);color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:18px;line-height:1.7;overflow-x:hidden}
+a{color:inherit}
+.f,h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100,'WONK' 1;font-weight:600;letter-spacing:-.01em;color:var(--bark)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 28px;position:relative}
+/* hand-drawn underline: border-radius trick */
+.scribble{display:inline-block;position:relative;white-space:nowrap}
+.scribble:after{content:"";position:absolute;left:-2%;right:-3%;bottom:-.08em;height:.32em;border-bottom:.11em solid var(--moss);border-radius:50% 45% 55% 40%/100% 100% 0 0;transform:rotate(-1.2deg);opacity:.85}
+.scribble.sand:after{border-color:var(--sand2)}
+.scribble.two:before{content:"";position:absolute;left:6%;right:2%;bottom:-.3em;height:.25em;border-bottom:.06em solid var(--moss);border-radius:45% 55% 40% 60%/100% 100% 0 0;transform:rotate(.8deg);opacity:.6}
+/* nav */
+.nav{padding:22px 0}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-family:'Fraunces',serif;font-variation-settings:'SOFT' 100,'WONK' 1;font-weight:700;font-size:1.55rem;text-decoration:none;color:var(--bark);display:flex;align-items:center;gap:10px}
+.logo .dot{width:34px;height:30px;background:var(--moss);border-radius:60% 40% 55% 45%/50% 60% 40% 50%;display:grid;place-items:center;color:var(--bone);font-size:.9rem}
+.nav ul{display:flex;gap:6px;list-style:none;background:var(--bone2);padding:6px;border-radius:999px}
+.nav ul a{display:block;text-decoration:none;font-weight:700;font-size:.92rem;padding:8px 18px;border-radius:999px;transition:.2s;color:var(--bark)}
+.nav ul a:hover{background:var(--moss-l)}
+.btn{display:inline-block;font-weight:700;font-size:1rem;text-decoration:none;background:var(--moss);color:#fff;padding:15px 30px;border-radius:999px 940px 999px 960px/900px 999px 940px 999px;box-shadow:0 5px 0 var(--moss-d);transition:.18s;border:0;cursor:pointer}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 var(--moss-d)}
+.btn.soft{background:var(--sand);color:var(--bark);box-shadow:0 5px 0 var(--sand2)}
+.btn.soft:hover{box-shadow:0 3px 0 var(--sand2)}
+/* hero */
+.hero{padding:40px 0 90px;position:relative}
+.blob{position:absolute;z-index:0;pointer-events:none}
+.b1{width:560px;height:520px;background:var(--sand);border-radius:62% 38% 46% 54%/55% 45% 55% 45%;right:-120px;top:-40px;opacity:.7}
+.b2{width:260px;height:240px;background:var(--moss-l);border-radius:40% 60% 55% 45%/60% 40% 60% 40%;left:-90px;bottom:20px;opacity:.7}
+.herogrid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;position:relative;z-index:1}
+.tag{display:inline-block;background:var(--moss-l);color:var(--moss-d);font-weight:700;font-size:.85rem;padding:7px 18px;border-radius:999px 800px 999px 700px;margin-bottom:22px;letter-spacing:.03em}
+h1{font-size:clamp(2.6rem,6vw,4.8rem);line-height:1.04;font-weight:650}
+.sub{font-size:1.2rem;margin:26px 0 32px;max-width:30em;color:#54493a}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.specimen{position:relative;aspect-ratio:1;max-width:460px;margin:0 auto;width:100%}
+.specimen .stone{position:absolute;inset:0;background:var(--bone2);border-radius:58% 42% 50% 50%/48% 56% 44% 52%;box-shadow:inset 0 0 0 10px var(--bone),0 20px 50px -20px rgba(74,63,46,.35);display:grid;place-items:center}
+.specimen svg{width:84%;height:84%}
+.label{position:absolute;background:var(--bone);padding:10px 18px;font-family:'Fraunces',serif;font-variation-settings:'SOFT' 100;font-size:.9rem;font-weight:600;border-radius:30px 24px 32px 20px;box-shadow:0 8px 22px -10px rgba(74,63,46,.4);color:var(--bark)}
+.label small{display:block;font-family:'Nunito';font-weight:700;color:var(--moss);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
+.l1{left:-18px;top:14%;transform:rotate(-3deg)}.l2{right:-10px;bottom:16%;transform:rotate(2.5deg)}
+/* sections */
+section{position:relative;padding:90px 0}
+.kicker{font-family:'Nunito';font-weight:700;color:var(--moss);letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-bottom:14px}
+h2{font-size:clamp(2rem,4.2vw,3.1rem);line-height:1.1;margin-bottom:18px}
+.lead{font-size:1.15rem;max-width:36em;color:#54493a}
+.sand-band{background:var(--bone2);border-radius:70px 70px 40% 60%/40px 40px 90px 70px;margin:0 12px}
+.moss-band{background:var(--moss-d);color:var(--bone);border-radius:60% 40% 70px 70px/90px 60px 70px 70px;margin:0 12px}
+.moss-band h2,.moss-band h3{color:var(--bone)}.moss-band .kicker{color:var(--moss-l)}.moss-band .lead{color:#e4e8d2}
+/* method cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:50px}
+.card{background:var(--bone);padding:34px 28px 30px;border-radius:44% 56% 48% 52%/9% 10% 8% 9%;box-shadow:0 14px 30px -18px rgba(74,63,46,.4);position:relative}
+.card:nth-child(2n){border-radius:52% 48% 55% 45%/8% 9% 10% 9%;transform:translateY(18px)}
+.card:nth-child(3n){border-radius:46% 54% 50% 50%/10% 8% 9% 10%}
+.card .ic{width:56px;height:56px;border-radius:55% 45% 50% 50%/50% 55% 45% 50%;background:var(--moss-l);display:grid;place-items:center;margin-bottom:16px}
+.card .ic svg{width:30px;height:30px}
+.card h3{font-size:1.35rem;margin-bottom:8px}
+.card p{font-size:.98rem;line-height:1.6}
+.card .no{position:absolute;top:18px;right:26px;font-family:'Fraunces';font-style:italic;color:var(--sand2);font-size:1.6rem}
+/* score */
+.scoregrid{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.ring{text-align:center}
+.ring .c{aspect-ratio:1;border-radius:50% 50% 48% 52%/52% 48% 52% 48%;background:conic-gradient(var(--moss-l) calc(var(--p)*1%),rgba(255,255,255,.12) 0);display:grid;place-items:center;position:relative}
+.ring .c:after{content:"";position:absolute;inset:11%;background:var(--moss-d);border-radius:inherit}
+.ring .c b{position:relative;z-index:1;font-family:'Fraunces',serif;font-variation-settings:'SOFT' 100;font-size:clamp(1.3rem,3vw,2rem);font-weight:650}
+.ring span{display:block;margin-top:12px;font-weight:700;font-size:.9rem;letter-spacing:.04em}
+.note{font-size:.88rem;color:#c9d2ad;margin-top:22px;font-style:italic}
+/* trust numbers */
+.stats{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-top:44px}
+.stat{background:var(--bone);border-radius:60% 40% 55% 45%/50% 55% 45% 50%;padding:34px 40px;text-align:center;min-width:220px;box-shadow:0 12px 26px -16px rgba(74,63,46,.4)}
+.stat:nth-child(2){border-radius:42% 58% 48% 52%/58% 44% 56% 42%;background:var(--sand)}
+.stat b{display:block;font-family:'Fraunces',serif;font-variation-settings:'SOFT' 100,'WONK' 1;font-size:3rem;line-height:1;color:var(--moss-d)}
+.stat span{font-size:.9rem;font-weight:600;color:var(--mute)}
+/* cert */
+.certgrid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.cert{background:var(--bone);padding:40px 36px;border-radius:30px 54px 34px 60px;box-shadow:0 20px 40px -22px rgba(74,63,46,.5);transform:rotate(-1.6deg);border:2px dashed var(--sand2)}
+.cert .k{font-weight:700;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--moss)}
+.cert h3{font-size:1.7rem;margin:6px 0 14px}
+.cert .line{border-bottom:2px dotted var(--sand2);padding:9px 0;display:flex;justify-content:space-between;font-size:.95rem}
+.cert .sig{margin-top:26px;font-family:'Fraunces';font-style:italic;font-size:1.7rem;color:var(--moss-d);border-bottom:2px solid var(--moss);border-radius:0 0 50% 40%/0 0 12px 8px;display:inline-block;padding:0 28px 4px 4px;transform:rotate(-1deg)}
+.cert .role{font-size:.78rem;color:var(--mute);margin-top:6px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+ul.ticks{list-style:none;margin-top:22px}
+ul.ticks li{padding-left:40px;position:relative;margin-bottom:14px}
+ul.ticks li:before{content:"";position:absolute;left:0;top:.3em;width:24px;height:20px;background:var(--moss);border-radius:55% 45% 50% 50%/50% 55% 45% 50%}
+ul.ticks li:after{content:"";position:absolute;left:8px;top:.5em;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(40deg)}
+/* audience */
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:44px}
+.pill{background:var(--bone2);padding:34px 24px;border-radius:50% 50% 46% 54%/38% 40% 60% 62%;text-align:center}
+.pill:nth-child(2){background:var(--moss-l);border-radius:46% 54% 50% 50%/42% 38% 62% 58%}
+.pill:nth-child(3){background:var(--sand)}
+.pill:nth-child(4){background:var(--bone2);border-radius:52% 48% 44% 56%/40% 42% 58% 60%}
+.pill h3{font-size:1.25rem;margin-bottom:6px}.pill p{font-size:.95rem;line-height:1.55}
+/* cta */
+.cta{text-align:center;padding:110px 0 80px}
+.cta h2{font-size:clamp(2.2rem,5.2vw,4rem);max-width:15ch;margin:0 auto 20px}
+.cta .lead{margin:0 auto 34px}
+.cta .row{justify-content:center}
+footer{padding:44px 0 50px;text-align:center;color:var(--mute);font-size:.9rem}
+footer .f{font-size:1.2rem;color:var(--bark);margin-bottom:6px;font-weight:650}
+.sprig{display:block;margin:0 auto 14px;width:90px}
+@media(max-width:900px){
+ .herogrid,.scoregrid,.certgrid{grid-template-columns:1fr}
+ .cards{grid-template-columns:1fr}.card:nth-child(2n){transform:none}
+ .pills{grid-template-columns:1fr 1fr}
+ .nav ul{display:none}
+ section{padding:64px 0}.b1{width:360px;height:340px}
+ .l1{left:0}.l2{right:0}
+}
+@media(max-width:520px){.pills{grid-template-columns:1fr}.wrap{padding:0 20px}.stat{min-width:0;width:100%}.cert{padding:30px 22px}}
+@media(prefers-reduced-motion:no-preference){.specimen .stone{animation:sway 9s ease-in-out infinite}@keyframes sway{50%{border-radius:48% 52% 56% 44%/56% 44% 52% 48%}}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<path id="spiral" d="M200 200A8 8 0 0 1 216 200A16 16 0 0 1 184 200A24 24 0 0 1 232 200A32 32 0 0 1 168 200A40 40 0 0 1 248 200A48 48 0 0 1 152 200A56 56 0 0 1 264 200A64 64 0 0 1 136 200A72 72 0 0 1 280 200A80 80 0 0 1 120 200A88 88 0 0 1 296 200" fill="none"/>
+</defs></svg>
+
+<header class="nav"><div class="wrap">
+<a class="logo" href="#top"><span class="dot">&#10047;</span>PaleonLabs</a>
+<ul><li><a href="#how">How we know</a></li><li><a href="#score">PaleonScore</a></li><li><a href="#cert">Certificate</a></li><li><a href="#who">Who it&rsquo;s for</a></li></ul>
+<a class="btn soft" href="#begin" style="padding:11px 24px;box-shadow:0 4px 0 var(--sand2)">Submit a specimen</a>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="blob b1"></div><div class="blob b2"></div>
+<div class="wrap herogrid">
+<div>
+<span class="tag">Fossil authentication &amp; dating</span>
+<h1>The Science of <span class="scribble">History</span>, The Tech of <span class="scribble sand">Tomorrow.</span></h1>
+<p class="sub">PaleonLabs helps collectors, auction houses, museums and paleontologists know exactly what they are holding, with AI-powered authentication, tomography at 0.04&nbsp;&micro;m and carbon dating you can rely on.</p>
+<div class="row"><a class="btn" href="#begin">Submit a specimen</a><a class="btn soft" href="#how">See how we know</a></div>
+</div>
+<div class="specimen" aria-hidden="false">
+<div class="stone"><svg viewBox="40 40 320 320" role="img" aria-label="Hand-drawn ammonite fossil">
+<use href="#spiral" stroke="#6b7c4b" stroke-width="3" stroke-linecap="round"/>
+<use href="#spiral" stroke="#d5c19a" stroke-width="20" stroke-dasharray="1.5 7" stroke-linecap="round" opacity=".9"/>
+<use href="#spiral" stroke="#4a3f2e" stroke-width="1.2" transform="translate(200 200) scale(.93) translate(-200 -200)" stroke-dasharray="3 5"/>
+<circle cx="200" cy="200" r="4" fill="#6b7c4b"/></svg></div>
+<div class="label l1"><small>Authenticity</small>~99%</div>
+<div class="label l2"><small>Accuracy</small>99.8%</div>
+</div>
+</div></div>
+
+<section id="how"><div class="wrap">
+<div class="kicker">How we know</div>
+<h2>Every fossil has a <span class="scribble two">story</span>. We read it carefully.</h2>
+<p class="lead">Four ways of looking, one clear answer. Each method checks the others, so what reaches your certificate has been confirmed from more than one direction.</p>
+<div class="cards">
+<div class="card"><span class="no">i.</span><div class="ic"><svg viewBox="0 0 30 30" fill="none" stroke="#4a5934" stroke-width="2" stroke-linecap="round"><circle cx="15" cy="15" r="11"/><circle cx="15" cy="15" r="6"/><circle cx="15" cy="15" r="1.5"/></svg></div><h3>X-ray tomography</h3><p>Synchrotron CT resolves the inside of a specimen down to 0.04&nbsp;&micro;m, without cutting into it.</p></div>
+<div class="card"><span class="no">ii.</span><div class="ic"><svg viewBox="0 0 30 30" fill="none" stroke="#4a5934" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22 12 9l5 9 3-5 5 9z"/></svg></div><h3>AI authenticity engine</h3><p>A careful first reader that tests every scan against what a genuine specimen should look like.</p></div>
+<div class="card"><span class="no">iii.</span><div class="ic"><svg viewBox="0 0 30 30" fill="none" stroke="#4a5934" stroke-width="2" stroke-linecap="round"><path d="M3 9c5-3 9 3 12 0s7-3 12 0M3 16c5-3 9 3 12 0s7-3 12 0M3 23c5-3 9 3 12 0s7-3 12 0"/></svg></div><h3>Geological context</h3><p>We map where a specimen sits in the layers of the earth it is said to come from.</p></div>
+<div class="card"><span class="no">iv.</span><div class="ic"><svg viewBox="0 0 30 30" fill="none" stroke="#4a5934" stroke-width="2" stroke-linecap="round"><circle cx="15" cy="15" r="11"/><path d="M15 8v7l5 3"/></svg></div><h3>Carbon dating</h3><p>Age measured with precision, then checked against the geology around it.</p></div>
+<div class="card"><span class="no">v.</span><div class="ic"><svg viewBox="0 0 30 30" fill="none" stroke="#4a5934" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h14l4 4v18H6z"/><path d="M10 14h10M10 19h10"/></svg></div><h3>PDF report</h3><p>A complete written record of the findings, ready to share with a buyer, a board or a classroom.</p></div>
+<div class="card"><span class="no">vi.</span><div class="ic"><svg viewBox="0 0 30 30" fill="none" stroke="#4a5934" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="22" height="20" rx="6"/><path d="M9 19v-4M15 19V11M21 19v-6"/></svg></div><h3>Specimen dashboard</h3><p>Scans, scores and documents for each specimen, kept together in one place.</p></div>
+</div></div></section>
+
+<section class="moss-band" id="score"><div class="wrap scoregrid">
+<div>
+<div class="kicker">The PaleonScore</div>
+<h2>One score. Three honest questions.</h2>
+<p class="lead">Is it real? Is it well kept? Is it rare? The PaleonScore brings the three answers into a single composite, so you can see at a glance what makes a specimen special.</p>
+</div>
+<div>
+<div class="rings">
+<div class="ring"><div class="c" style="--p:99"><b>~99%</b></div><span>Authenticity</span></div>
+<div class="ring"><div class="c" style="--p:98"><b>~98%</b></div><span>Preservation</span></div>
+<div class="ring"><div class="c" style="--p:95"><b>~95%</b></div><span>Rarity</span></div>
+</div>
+<p class="note">Approximate component values for the PaleonScore composite.</p>
+</div></div></section>
+
+<section><div class="wrap" style="text-align:center">
+<div class="kicker">Trust, measured</div>
+<h2>Numbers we are glad to <span class="scribble">stand behind</span></h2>
+<div class="stats">
+<div class="stat"><b>99.8%</b><span>accuracy</span></div>
+<div class="stat"><b>0.04&micro;m</b><span>tomography resolution</span></div>
+<div class="stat"><b>~99%</b><span>authenticity component</span></div>
+</div></div></section>
+
+<section class="sand-band" id="cert"><div class="wrap certgrid">
+<div class="cert" role="img" aria-label="Sample certificate card">
+<div class="k">Certificate of authenticity</div>
+<h3>PaleonLabs Specimen Report</h3>
+<div class="line"><span>Authenticity</span><b>~99%</b></div>
+<div class="line"><span>Preservation</span><b>~98%</b></div>
+<div class="line"><span>Rarity</span><b>~95%</b></div>
+<div class="line"><span>Method</span><b>CT &middot; AI &middot; Context &middot; Carbon</b></div>
+<div class="sig">Chief Stratigrapher</div>
+<div class="role">Digitally signed</div>
+</div>
+<div>
+<div class="kicker">Certification</div>
+<h2>A signature that <span class="scribble">means something</span></h2>
+<p class="lead">Every verified specimen is certified with the digital signature of our Chief Stratigrapher, and arrives with the documents you need to share its story.</p>
+<ul class="ticks"><li>Digitally signed certificate</li><li>Complete PDF report</li><li>Specimen dashboard to keep everything together</li><li>Built for museums, educators, collectors and auction houses alike</li></ul>
+</div></div></section>
+
+<section id="who"><div class="wrap" style="text-align:center">
+<div class="kicker">Who it&rsquo;s for</div>
+<h2>For everyone who <span class="scribble sand two">cares for the past</span></h2>
+<div class="pills">
+<div class="pill"><h3>Collectors</h3><p>Buy, sell and treasure with confidence.</p></div>
+<div class="pill"><h3>Auction houses</h3><p>Lots backed by a documented, signed verdict.</p></div>
+<div class="pill"><h3>Museums</h3><p>Records you can stand behind in front of visitors.</p></div>
+<div class="pill"><h3>Paleontologists</h3><p>Deep scans and context for working science.</p></div>
+</div></div></section>
+
+<section class="cta" id="begin"><div class="wrap">
+<svg class="sprig" viewBox="0 0 90 40" fill="none" stroke="#6b7c4b" stroke-width="2.4" stroke-linecap="round"><path d="M4 30C25 30 35 14 86 10"/><path d="M26 26c-2-8 2-12 8-13M26 26c6 3 11 1 14-4M44 20c-1-8 3-12 9-12M44 20c6 3 11 1 14-3M62 14c0-6 3-9 8-9"/></svg>
+<h2>Bring us something <span class="scribble">old</span>.</h2>
+<p class="lead">Unearthing the Incomputable. Submit your specimen and we will tell you its story.</p>
+<div class="row"><a class="btn" href="https://paleonlabs.com">Submit a specimen</a><a class="btn soft" href="#how">How it works</a></div>
+</div></section>
+</main>
+<footer><div class="f">PaleonLabs</div><div>The Science of History, The Tech of Tomorrow. &middot; Unearthing the Incomputable. &copy; 2026</div></footer>
+</body></html>

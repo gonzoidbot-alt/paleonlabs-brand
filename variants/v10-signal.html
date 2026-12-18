@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — Signal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;600;800&display=swap" rel="stylesheet">
+<style>
+@property --n{syntax:"<integer>";initial-value:0;inherits:false}
+:root{--o:#FF5A1F}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:#111;font:300 18px/1.5 Inter,sans-serif;-webkit-font-smoothing:antialiased}
+nav{display:flex;justify-content:space-between;padding:28px 6vw;font-weight:600;font-size:.95rem}
+nav a{color:var(--o);text-decoration:none;font-weight:400}
+section{min-height:80vh;display:flex;flex-direction:column;justify-content:center;padding:14vh 6vw}
+.score{min-height:100vh}
+.num{font-weight:200;font-size:clamp(9rem,36vw,34rem);line-height:.9;letter-spacing:-.06em;color:var(--o);animation:c 2.4s cubic-bezier(.2,.7,.2,1) forwards;counter-reset:n var(--n)}
+.num::after{content:counter(n)}
+@keyframes c{from{--n:0}to{--n:99}}
+.cap{margin-top:2rem;font-weight:600;letter-spacing:.02em}
+.cap span{font-weight:300;color:#777;margin-left:1rem}
+h1,h2{font-weight:800;letter-spacing:-.04em;line-height:1.02;font-size:clamp(2.6rem,8vw,7rem)}
+h2{font-weight:600}
+.l{color:var(--o)}
+p.s{margin-top:1.5rem;color:#777;font-size:1.2rem;max-width:30ch}
+.m{font-weight:200;font-size:clamp(5rem,16vw,14rem);letter-spacing:-.05em;line-height:1;color:#111}
+.m small{font-size:.3em;color:var(--o);font-weight:400;letter-spacing:0}
+.three{display:flex;gap:6vw;flex-wrap:wrap;margin-top:3rem}
+.three div{font-weight:600}.three b{display:block;font-weight:200;font-size:3.5rem;letter-spacing:-.04em;color:#111}
+a.b{align-self:flex-start;margin-top:3rem;background:var(--o);color:#fff;padding:16px 34px;border-radius:99px;text-decoration:none;font-weight:600}
+footer{padding:40px 6vw;color:#777;font-size:.85rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style></head><body>
+<nav><span>PaleonLabs</span><a href="#c">Certify a specimen</a></nav>
+<section><h1>Unearthing the <span class="l">Incomputable.</span></h1><p class="s">Fossil authentication and dating, by AI.</p></section>
+<section class="score"><div class="num" role="img" aria-label="PaleonScore 99"></div>
+<div class="cap">PaleonScore<span>Authenticity ~99% · Preservation ~98% · Rarity ~95%</span></div></section>
+<section><h2>Seen to <span class="l">0.04μm.</span></h2><p class="s">Synchrotron X-ray tomography.</p></section>
+<section><h2>Judged by an <span class="l">authenticity engine.</span></h2></section>
+<section><h2>Placed in its <span class="l">geological context.</span></h2></section>
+<section><h2>Dated with <span class="l">carbon precision.</span></h2></section>
+<section><div class="m">99.8<small>%</small></div><p class="s">Accurate.</p></section>
+<section><h2>Signed by our <span class="l">Chief Stratigrapher.</span></h2><p class="s">Digital certificate. PDF report. Specimen dashboard.</p></section>
+<section id="c"><h2>The Science of History,<br><span class="l">The Tech of Tomorrow.</span></h2><a class="b" href="https://paleonlabs.com">paleonlabs.com</a></section>
+<footer><span>© PaleonLabs</span><span>Collectors · Auction houses · Museums · Paleontologists</span></footer>
+</body></html>

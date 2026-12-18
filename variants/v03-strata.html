@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — The Science of History, The Tech of Tomorrow</title>
+<meta name="description" content="AI-powered fossil authentication and dating. PaleonScore, synchrotron CT at 0.04μm, 99.8% accuracy, digitally signed certification.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#d9d5ca;--paper2:#cbc6b9;--paper3:#bdb8ab;--ink:#111;--rust:#c2410c;--b:3px solid var(--ink)}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:'Space Grotesk',sans-serif;font-size:18px;line-height:1.45;overflow-x:hidden;
+background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+.mono{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.wrap{max-width:1400px;margin:0 auto;padding:0 28px}
+.disp{font-family:'Archivo',sans-serif;font-stretch:62%;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.02em}
+nav{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:var(--b)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-family:'Archivo';font-weight:900;font-stretch:75%;font-size:24px;text-transform:uppercase;text-decoration:none}
+.logo b{background:var(--ink);color:var(--paper);padding:0 6px;margin-right:4px}
+nav ul{display:flex;gap:26px;list-style:none}
+nav ul a{text-decoration:none;padding:2px 4px}nav ul a:hover{background:var(--ink);color:var(--paper)}
+.btn{display:inline-block;border:var(--b);background:var(--ink);color:var(--paper);padding:14px 22px;text-decoration:none;font-family:'Space Mono',monospace;font-size:13px;text-transform:uppercase;letter-spacing:.1em;box-shadow:6px 6px 0 var(--rust);transition:.12s}
+.btn:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--rust)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.btn.alt:hover{box-shadow:3px 3px 0 var(--ink)}
+.hero{padding:56px 0 0}
+.hero .meta{display:flex;justify-content:space-between;border-bottom:var(--b);padding-bottom:12px;margin-bottom:26px;gap:12px;flex-wrap:wrap}
+.hero h1{font-size:clamp(64px,16vw,250px);margin-left:-.04em}
+.hero h1 span{display:block}
+.hero h1 .o{color:transparent;-webkit-text-stroke:3px var(--ink)}
+.hero-row{display:grid;grid-template-columns:1.2fr 1fr;border-top:var(--b);margin-top:36px}
+.hero-row>div{padding:28px 28px 40px 0}
+.hero-row>div+div{border-left:var(--b);padding-left:28px}
+.lede{font-size:clamp(22px,2.4vw,32px);font-weight:500;line-height:1.15;letter-spacing:-.01em}
+.cta{display:flex;gap:22px;margin-top:30px;flex-wrap:wrap}
+.strata{display:block;width:100%;border-top:var(--b);border-bottom:var(--b);background:var(--paper2)}
+.strata i{display:block;width:100%}
+.ticker{background:var(--ink);color:var(--paper);white-space:nowrap;overflow:hidden;border-bottom:var(--b)}
+.ticker div{display:inline-block;padding:12px 0;animation:tick 40s linear infinite}
+.ticker span{margin:0 26px}.ticker em{color:var(--rust);font-style:normal}
+@keyframes tick{to{transform:translateX(-50%)}}
+.layer{padding:90px 0}
+.l1{background:var(--paper)}.l2{background:var(--paper2)}.l3{background:var(--paper3)}.dark{background:var(--ink);color:var(--paper)}
+.tag{display:inline-block;border:2px solid currentColor;padding:4px 10px;margin-bottom:22px}
+h2.disp{font-size:clamp(46px,9vw,140px);margin-bottom:40px}
+.mon{border-top:var(--b)}
+.mon>div{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);border-bottom:var(--b)}
+.mon .n{font-family:'Archivo';font-stretch:62%;font-weight:900;font-size:clamp(90px,23vw,380px);line-height:.8;letter-spacing:-.03em;padding:30px 0 10px;white-space:nowrap}
+.mon .n sup{font-size:.28em;vertical-align:top;margin-left:.05em;color:var(--rust);letter-spacing:0}
+.mon .c{border-left:var(--b);padding:20px 0 24px 24px;display:flex;flex-direction:column;justify-content:space-between}
+.mon .c p{max-width:30ch}
+.mon .c h3{font-family:'Archivo';font-stretch:75%;font-weight:800;text-transform:uppercase;font-size:28px;line-height:1;margin-bottom:12px}
+.cores{display:grid;grid-template-columns:140px 1fr;border:var(--b)}
+.cores .depth{border-right:var(--b);display:flex;flex-direction:column;justify-content:space-between;padding:14px;background:var(--paper)}
+.step{display:grid;grid-template-columns:120px 1fr 1fr;border-bottom:var(--b)}
+.step:last-child{border-bottom:0}
+.step .no{font-family:'Archivo';font-weight:900;font-stretch:62%;font-size:84px;line-height:1;padding:18px 14px;border-right:var(--b)}
+.step h3{font-family:'Archivo';font-stretch:70%;font-weight:900;text-transform:uppercase;font-size:clamp(30px,4vw,52px);line-height:.95;padding:22px 20px}
+.step p{padding:22px 20px;border-left:var(--b)}
+.step:nth-child(1){background:#d9d5ca}.step:nth-child(2){background:#cfcabd}.step:nth-child(3){background:#c4bfb1}.step:nth-child(4){background:#b8b3a4}.step:nth-child(5){background:#aaa596}
+.score{display:grid;grid-template-columns:1fr 1.4fr;border:3px solid var(--paper)}
+.score>div{padding:34px}
+.score>div+div{border-left:3px solid var(--paper)}
+.score h3{font-family:'Archivo';font-stretch:62%;font-weight:900;font-size:clamp(60px,9vw,130px);line-height:.85;text-transform:uppercase}
+.bar{margin-bottom:30px}
+.bar .lab{display:flex;justify-content:space-between;margin-bottom:8px}
+.bar .t{height:56px;border:2px solid var(--paper);position:relative;background:repeating-linear-gradient(90deg,transparent 0 9.9%,rgba(217,213,202,.25) 9.9% 10%)}
+.bar .f{position:absolute;inset:0 auto 0 0;background:var(--paper);display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:var(--ink);font-family:'Archivo';font-weight:900;font-size:30px}
+.bar .f.r{background:var(--rust);color:var(--paper)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);border:var(--b);background:var(--paper)}
+.grid3>div{padding:30px;border-right:var(--b);min-height:240px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.grid3>div:last-child{border-right:0}
+.grid3 h3{font-family:'Archivo';font-stretch:70%;font-weight:900;text-transform:uppercase;font-size:44px;line-height:.9;margin-bottom:16px}
+.grid3 .k{font-size:80px;font-family:'Archivo';font-weight:900;color:var(--rust);line-height:1;display:block}
+.cert{display:grid;grid-template-columns:1fr 1fr;border:var(--b);background:var(--paper)}
+.cert>div{padding:34px}.cert>div+div{border-left:var(--b)}
+.doc{border:2px dashed var(--ink);padding:24px;background:#e6e2d8;position:relative}
+.doc .row{display:flex;justify-content:space-between;border-bottom:1px solid var(--ink);padding:9px 0}
+.sig{font-family:'Space Mono';font-size:12px;margin-top:22px;border-top:3px solid var(--ink);padding-top:8px;display:flex;justify-content:space-between;gap:10px}
+.stamp{position:absolute;right:18px;top:-22px;background:var(--rust);color:var(--paper);padding:6px 12px;transform:rotate(3deg)}
+ul.chk{list-style:none}ul.chk li{padding:12px 0;border-bottom:2px solid var(--ink);display:flex;gap:14px}
+ul.chk li::before{content:"■";color:var(--rust)}
+.finale{padding:110px 0 70px}
+.finale h2{font-size:clamp(60px,14vw,220px);margin-bottom:34px}
+.finale .btn{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+footer{background:var(--ink);color:var(--paper);border-top:3px solid var(--paper)}
+footer .wrap{display:flex;justify-content:space-between;padding-top:22px;padding-bottom:22px;flex-wrap:wrap;gap:12px}
+.rv{opacity:0;transform:translateY(24px);transition:.6s}.rv.in{opacity:1;transform:none}
+@media(max-width:860px){body{font-size:16px}nav ul{display:none}.hero-row,.score,.cert{grid-template-columns:1fr}
+.hero-row>div+div,.cert>div+div{border-left:0;padding-left:0;border-top:var(--b)}.score>div+div{border-left:0;border-top:3px solid var(--paper)}
+.mon>div{grid-template-columns:1fr}.mon .c{border-left:0;border-top:var(--b);padding-left:0}
+.step{grid-template-columns:70px 1fr}.step .no{font-size:48px;grid-row:span 2}.step p{grid-column:2;border-left:0;padding-top:0}
+.grid3{grid-template-columns:1fr}.grid3>div{border-right:0;border-bottom:var(--b);min-height:0}.cores{grid-template-columns:1fr}.cores .depth{display:none}}
+@media(prefers-reduced-motion:reduce){.ticker div{animation:none}.rv{opacity:1;transform:none}}
+</style></head><body>
+<nav><div class="wrap"><a class="logo" href="#top"><b>P</b>PaleonLabs</a>
+<ul class="mono"><li><a href="#numbers">Numbers</a></li><li><a href="#method">Method</a></li><li><a href="#score">PaleonScore</a></li><li><a href="#certify">Certification</a></li><li><a href="#who">Who it's for</a></li></ul>
+<a class="btn" href="#contact" style="padding:8px 14px;box-shadow:4px 4px 0 var(--rust)">Submit specimen</a></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="meta mono"><span>Fossil authentication &amp; dating</span><span>Synchrotron CT · AI · Geological context</span><span>Concept 03 / Strata</span></div>
+<h1 class="disp"><span>Unearthing</span><span class="o">the incom-</span><span>putable.</span></h1>
+<div class="hero-row"><div><p class="lede">PaleonLabs authenticates and dates fossils with synchrotron X-ray tomography, an AI authenticity engine and geological context mapping, then certifies the result with a digital signature.</p>
+<div class="cta"><a class="btn" href="#contact">Authenticate a specimen</a><a class="btn alt" href="#method">Read the method</a></div></div>
+<div><p class="mono" style="margin-bottom:12px">The Science of History,<br>The Tech of Tomorrow.</p><p>Built for collectors, auction houses, museums and paleontologists who need an answer they can put their name to.</p></div></div>
+</div>
+<div class="strata" data-h="150" data-seed="3"></div>
+</header>
+<div class="ticker mono"><div id="tk"></div></div>
+
+<section class="layer l1" id="numbers"><div class="wrap">
+<span class="tag mono">Layer 01 — Surface / The numbers</span>
+<h2 class="disp">Three numbers.<br>No hedging.</h2>
+<div class="mon">
+<div class="rv"><div class="n">99.8<sup>%</sup></div><div class="c"><div><h3>Accuracy</h3><p>The measured accuracy of PaleonLabs authentication and dating.</p></div><span class="mono">Fig. 01</span></div></div>
+<div class="rv"><div class="n">0.04<sup>μm</sup></div><div class="c"><div><h3>Tomography resolution</h3><p>Synchrotron CT reads internal structure at 0.04 micrometres.</p></div><span class="mono">Fig. 02</span></div></div>
+<div class="rv"><div class="n">68M<sup>yrs</sup></div><div class="c"><div><h3>Carbon dating precision</h3><p>Deep-time dating, reported with its precision. 68M years is an illustrative specimen age, shown for scale.</p></div><span class="mono">Fig. 03 · Illustrative</span></div></div>
+</div></div></section>
+<div class="strata" data-h="200" data-seed="11"></div>
+
+<section class="layer l2" id="method"><div class="wrap">
+<span class="tag mono">Layer 02 — Subsurface / The method</span>
+<h2 class="disp">Five strata<br>of proof.</h2>
+<div class="cores"><div class="depth mono"><span>0 m</span><span>↓ Depth of analysis</span><span>05</span></div><div>
+<div class="step rv"><div class="no">01</div><h3>X-ray tomography</h3><p>Synchrotron CT scans the specimen at 0.04μm, exposing internal structure the surface does not show.</p></div>
+<div class="step rv"><div class="no">02</div><h3>AI authenticity engine</h3><p>The engine reads the scan and evaluates whether the specimen is what it is claimed to be.</p></div>
+<div class="step rv"><div class="no">03</div><h3>Geological context</h3><p>Geological context mapping places the specimen in its formation, so the rock supports the story of the bone.</p></div>
+<div class="step rv"><div class="no">04</div><h3>Carbon dating</h3><p>Dating with stated precision, combined with context into a single age assessment.</p></div>
+<div class="step rv"><div class="no">05</div><h3>Certification</h3><p>A PDF report digitally signed by the Chief Stratigrapher, plus a live specimen dashboard.</p></div>
+</div></div></div></section>
+<div class="strata" data-h="200" data-seed="23"></div>
+
+<section class="layer dark" id="score"><div class="wrap">
+<span class="tag mono">Layer 03 — Bedrock / PaleonScore</span>
+<div class="score"><div><h3>Paleon<br>Score</h3><p style="margin-top:24px;max-width:34ch">One composite grade built from three qualities. Every certified specimen carries its PaleonScore.</p><p class="mono" style="margin-top:14px;opacity:.7">Bars show reference values.</p></div>
+<div>
+<div class="bar"><div class="lab mono"><span>Authenticity</span><span>~99%</span></div><div class="t"><div class="f" style="width:99%">99</div></div></div>
+<div class="bar"><div class="lab mono"><span>Preservation</span><span>~98%</span></div><div class="t"><div class="f" style="width:98%">98</div></div></div>
+<div class="bar"><div class="lab mono"><span>Rarity</span><span>~95%</span></div><div class="t"><div class="f r" style="width:95%">95</div></div></div>
+</div></div></div></section>
+
+<section class="layer l3" id="certify"><div class="wrap">
+<span class="tag mono">Layer 04 — Record / Certification</span>
+<h2 class="disp">Signed.<br>Archived.<br>Defensible.</h2>
+<div class="cert"><div><ul class="chk"><li>Digital signature from the Chief Stratigrapher</li><li>Downloadable PDF report</li><li>Specimen dashboard with scan, score and context</li><li>PaleonScore across authenticity, preservation and rarity</li><li>Geological context map in every record</li></ul></div>
+<div><div class="doc"><span class="stamp mono">Certified</span><p class="mono" style="margin-bottom:12px">Sample certificate layout</p>
+<div class="row mono"><span>Authenticity</span><span>~99%</span></div><div class="row mono"><span>Preservation</span><span>~98%</span></div><div class="row mono"><span>Rarity</span><span>~95%</span></div><div class="row mono"><span>CT resolution</span><span>0.04μm</span></div><div class="row mono"><span>Method accuracy</span><span>99.8%</span></div>
+<div class="sig"><span>Chief Stratigrapher</span><span>[digital signature]</span></div></div></div></div></div></section>
+<div class="strata" data-h="200" data-seed="37"></div>
+
+<section class="layer l1" id="who"><div class="wrap">
+<span class="tag mono">Layer 05 — Who digs here</span>
+<h2 class="disp">For people who<br>can't be wrong.</h2>
+<div class="grid3">
+<div class="rv"><div><span class="k">A</span><h3>Collectors</h3><p>Know what you own, and prove it to the next buyer.</p></div><span class="mono">Provenance, certified</span></div>
+<div class="rv"><div><span class="k">B</span><h3>Auction houses</h3><p>List with a signed report and a PaleonScore attached to the lot.</p></div><span class="mono">Confidence at the hammer</span></div>
+<div class="rv"><div><span class="k">C</span><h3>Museums</h3><p>Verify acquisitions before they reach the gallery floor.</p></div><span class="mono">Acquisition diligence</span></div>
+</div>
+<div class="grid3" style="margin-top:-3px"><div class="rv" style="min-height:0"><h3>Paleontologists</h3><p>Internal structure at 0.04μm, with geological context and dating in one record.</p></div><div class="rv" style="min-height:0"><h3>Dashboards</h3><p>Every specimen has its own dashboard for scans, scores and reports.</p></div><div class="rv" style="min-height:0"><h3>PDF reports</h3><p>Portable documentation that travels with the specimen.</p></div></div>
+</div></section>
+<div class="strata" data-h="160" data-seed="51"></div>
+
+<section class="dark finale" id="contact"><div class="wrap"><span class="tag mono">Layer 06 — Your specimen</span>
+<h2 class="disp">Dig deeper.</h2><p class="lede" style="max-width:30ch;margin-bottom:34px">Send us the specimen. We'll send back the evidence.</p><a class="btn" href="https://paleonlabs.com">Start at paleonlabs.com</a></div></section>
+<footer><div class="wrap mono"><span>© PaleonLabs</span><span>The Science of History, The Tech of Tomorrow.</span><span>Unearthing the Incomputable.</span></div></footer>
+<script>
+// sediment-core bands: seeded random horizontal layers
+function rng(s){return function(){s=(s*16807)%2147483647;return (s-1)/2147483646}}
+const tones=['#bdb8ac','#a9a496','#cfcabd','#8f8b7f','#d8d3c6','#77746a','#b3ad9d','#9a9486','#c4bfb1'];
+document.querySelectorAll('.strata').forEach(el=>{
+  const H=+el.dataset.h,r=rng(+el.dataset.seed*977+13);let y=0,html='';
+  while(y<H){let h=Math.min(H-y,3+Math.floor(r()*14)+(r()<.15?14:0));
+    let c=r()<.07?'#111':tones[Math.floor(r()*tones.length)];
+    let g=r()<.35?`background:linear-gradient(90deg,${c},${tones[Math.floor(r()*tones.length)]} ${30+r()*40}%,${c})`:`background:${c}`;
+    html+=`<i style="height:${h}px;${g};${r()<.25?'border-top:2px solid #111':''}"></i>`;y+=h}
+  el.innerHTML=html});
+const t='<span>99.8% accuracy</span><em>■</em><span>0.04μm synchrotron CT</span><em>■</em><span>PaleonScore</span><em>■</em><span>Digitally signed certification</span><em>■</em>';
+document.getElementById('tk').innerHTML=t.repeat(8);
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script></body></html>

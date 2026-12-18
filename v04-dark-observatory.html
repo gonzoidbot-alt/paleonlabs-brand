@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — Unearthing the Incomputable</title>
+<meta name="description" content="AI-powered fossil authentication and dating. PaleonScore, synchrotron CT at 0.04μm, 99.8% accuracy, digitally signed certification.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0C;--gold:#d9c39a;--gold2:rgba(217,195,154,.22);--txt:#e9e4d8;--mute:#8d887c;
+--aurora:conic-gradient(from 200deg at 50% 50%,#d9c39a,#f2d7b0,#e58fb0,#7f7bff,#4fd1c5,#d9c39a)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;font-weight:300;font-size:17px;line-height:1.65;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.serif{font-family:'Fraunces',serif;font-weight:200;letter-spacing:-.025em;line-height:1.02;font-variation-settings:'opsz' 144}
+.eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px;position:relative}
+.aurtext{background:linear-gradient(100deg,#f2d7b0 0%,#e58fb0 35%,#7f7bff 65%,#4fd1c5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shift 14s ease-in-out infinite alternate}
+@keyframes shift{to{background-position:100% 0}}
+nav{position:fixed;top:0;left:0;right:0;z-index:30;backdrop-filter:blur(14px);background:rgba(10,10,12,.55);border-bottom:1px solid var(--gold2)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:68px}
+.logo{font-family:'Fraunces';font-weight:200;font-size:24px;letter-spacing:.02em}
+.logo span{color:var(--gold)}
+nav ul{display:flex;gap:34px;list-style:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+nav ul a:hover{color:var(--gold)}
+.btn{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:14px 30px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;position:relative;transition:.4s;border-radius:999px}
+.btn:hover{color:#0A0A0C;background:var(--gold)}
+.btn.solid{border-color:transparent;color:#0A0A0C;background:linear-gradient(100deg,#f2d7b0,#e58fb0 50%,#8f8bff)}
+.btn.solid:hover{filter:brightness(1.12);box-shadow:0 0 40px rgba(143,139,255,.4)}
+.hero{min-height:100vh;display:flex;align-items:center;padding:130px 0 90px;position:relative;overflow:hidden}
+.aurora{position:absolute;width:900px;height:900px;right:-260px;top:-120px;border-radius:50%;background:var(--aurora);filter:blur(120px);opacity:.38;animation:spin 60s linear infinite;pointer-events:none}
+.aurora.b{width:600px;height:600px;left:-300px;top:auto;bottom:-300px;opacity:.14;animation-duration:90s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1{font-size:clamp(52px,9vw,138px);margin:22px 0 34px}
+.hero h1 em{font-style:italic}
+.hero p.l{max-width:560px;color:#bdb7a9;font-size:19px}
+.cta{display:flex;gap:18px;margin-top:42px;flex-wrap:wrap}
+.hero-stats{display:flex;gap:60px;margin-top:80px;padding-top:26px;border-top:1px solid var(--gold2);flex-wrap:wrap}
+.hero-stats b{display:block;font-family:'Fraunces';font-weight:200;font-size:46px;color:var(--gold);line-height:1.1}
+.hero-stats span{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+section{padding:140px 0;position:relative;border-top:1px solid var(--gold2)}
+h2.serif{font-size:clamp(40px,6vw,84px);margin:18px 0 28px}
+.sub{max-width:620px;color:#a9a396}
+/* orbital */
+.orb-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:70px;align-items:center;margin-top:60px}
+.orbital{position:relative;width:min(100%,560px);aspect-ratio:1;margin:0 auto}
+.orbital::before{content:"";position:absolute;inset:18%;border-radius:50%;background:var(--aurora);filter:blur(60px);opacity:.35;animation:spin 40s linear infinite}
+.ring{position:absolute;border-radius:50%;border:1px solid var(--gold2);animation:spin linear infinite}
+.ring.r1{inset:0;animation-duration:60s}
+.ring.r2{inset:13%;animation-duration:44s;animation-direction:reverse}
+.ring.r3{inset:26%;animation-duration:32s}
+.ring.r1{border-top-color:var(--gold);border-right-color:rgba(217,195,154,.6)}
+.ring.r2{border-bottom-color:#e58fb0;border-left-color:rgba(229,143,176,.5)}
+.ring.r3{border-top-color:#4fd1c5;border-left-color:rgba(79,209,197,.5)}
+.node{position:absolute;left:50%;top:-6px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px 4px rgba(217,195,154,.7)}
+.r2 .node{background:#e58fb0;box-shadow:0 0 18px 4px rgba(229,143,176,.7)}
+.r3 .node{background:#4fd1c5;box-shadow:0 0 18px 4px rgba(79,209,197,.7)}
+.node.n2{top:auto;bottom:-6px}
+.tick{position:absolute;inset:6%;border-radius:50%;border:1px dashed rgba(217,195,154,.15);animation:spin 120s linear infinite reverse}
+.core{position:absolute;inset:36%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,#15151a,#0A0A0C 70%);border:1px solid var(--gold2)}
+.core small{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--mute)}
+.core b{font-family:'Fraunces';font-weight:200;font-size:clamp(28px,5vw,46px);line-height:1}
+.leg{list-style:none}
+.leg li{padding:26px 0;border-bottom:1px solid var(--gold2);display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.leg li:first-child{border-top:1px solid var(--gold2)}
+.leg h3{font-family:'Fraunces';font-weight:200;font-size:30px;line-height:1.1}
+.leg h3 i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:14px}
+.leg p{font-size:14px;color:var(--mute);margin-top:4px}
+.leg .v{font-family:'Fraunces';font-weight:200;font-size:44px;color:var(--gold)}
+/* numbers */
+.big{display:grid;grid-template-columns:repeat(3,1fr);margin-top:70px;border:1px solid var(--gold2)}
+.big>div{padding:50px 34px;border-right:1px solid var(--gold2)}
+.big>div:last-child{border-right:0}
+.big .n{font-family:'Fraunces';font-weight:100;font-size:clamp(56px,7vw,104px);line-height:1;letter-spacing:-.04em}
+.big h3{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:22px 0 10px;font-weight:400}
+.big p{font-size:15px;color:var(--mute)}
+/* method */
+.steps{margin-top:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--gold)}
+.steps>div{padding:34px 28px 10px 0;position:relative}
+.steps>div::before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.steps .no{font-family:'Fraunces';font-size:14px;color:var(--gold);letter-spacing:.2em}
+.steps h3{font-family:'Fraunces';font-weight:200;font-size:28px;line-height:1.1;margin:14px 0}
+.steps p{font-size:15px;color:#a29c8f}
+/* certificate */
+.certgrid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center;margin-top:60px}
+.paper{border:1px solid var(--gold);padding:44px;background:linear-gradient(160deg,rgba(217,195,154,.07),rgba(127,123,255,.04));position:relative}
+.paper::after{content:"";position:absolute;inset:8px;border:1px solid var(--gold2);pointer-events:none}
+.paper h4{font-family:'Fraunces';font-weight:200;font-size:30px;margin:10px 0 26px}
+.paper .row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gold2);font-size:14px}
+.paper .row b{font-weight:400;color:var(--gold)}
+.paper .sig{margin-top:34px;font-family:'Fraunces';font-style:italic;font-weight:200;font-size:28px;border-bottom:1px solid var(--gold);display:inline-block;padding-right:50px}
+.paper small{display:block;margin-top:6px;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.ck{list-style:none;margin-top:30px}.ck li{padding:14px 0 14px 34px;border-bottom:1px solid var(--gold2);position:relative;color:#bdb7a9}
+.ck li::before{content:"";position:absolute;left:4px;top:24px;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#f2d7b0,#7f7bff)}
+.aud{display:grid;grid-template-columns:repeat(4,1fr);margin-top:60px;border:1px solid var(--gold2)}
+.aud>div{padding:38px 28px;border-right:1px solid var(--gold2);transition:.4s}
+.aud>div:last-child{border-right:0}
+.aud>div:hover{background:rgba(217,195,154,.05)}
+.aud h3{font-family:'Fraunces';font-weight:200;font-size:28px;margin-bottom:12px;line-height:1.1}
+.aud p{font-size:15px;color:var(--mute)}
+.final{text-align:center;padding:170px 0;overflow:hidden}
+.final .aurora{right:auto;left:50%;top:50%;margin:-450px 0 0 -450px;opacity:.28}
+.final h2{font-size:clamp(46px,8vw,120px)}
+footer{border-top:1px solid var(--gold2);padding:34px 0;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.fade{opacity:0;transform:translateY(26px);transition:1s cubic-bezier(.2,.7,.2,1)}.fade.in{opacity:1;transform:none}
+@media(max-width:900px){nav ul{display:none}.orb-wrap,.certgrid{grid-template-columns:1fr;gap:50px}.big,.aud{grid-template-columns:1fr}.big>div,.aud>div{border-right:0;border-bottom:1px solid var(--gold2)}.steps{grid-template-columns:1fr 1fr;row-gap:20px}section{padding:90px 0}.hero-stats{gap:32px}.aurora{width:560px;height:560px;right:-260px}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.leg .v{font-size:34px}.paper{padding:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.fade{opacity:1;transform:none}}
+</style></head><body>
+<nav><div class="wrap"><a class="logo" href="#top">Paleon<span>Labs</span></a>
+<ul><li><a href="#score">PaleonScore</a></li><li><a href="#numbers">Precision</a></li><li><a href="#method">Method</a></li><li><a href="#certify">Certification</a></li></ul>
+<a class="btn" href="#contact" style="padding:10px 22px">Submit specimen</a></div></nav>
+
+<header class="hero" id="top"><div class="aurora"></div><div class="aurora b"></div>
+<div class="wrap"><span class="eyebrow">Fossil authentication &amp; dating</span>
+<h1 class="serif">Unearthing<br>the <em class="aurtext">Incomputable.</em></h1>
+<p class="l">AI-powered authentication and dating for fossils, backed by synchrotron X-ray tomography, geological context mapping and a certificate signed by our Chief Stratigrapher.</p>
+<div class="cta"><a class="btn solid" href="#contact">Authenticate a specimen</a><a class="btn" href="#score">Explore the PaleonScore</a></div>
+<div class="hero-stats"><div><b>99.8%</b><span>Accuracy</span></div><div><b>0.04μm</b><span>Synchrotron CT</span></div><div><b>3-part</b><span>PaleonScore</span></div></div>
+</div></header>
+
+<section id="score"><div class="wrap">
+<span class="eyebrow">The PaleonScore</span>
+<h2 class="serif fade">Three measures,<br>one <span class="aurtext">composite</span> grade.</h2>
+<p class="sub fade">Every certified specimen is scored across authenticity, preservation and rarity, and the three combine into its PaleonScore.</p>
+<div class="orb-wrap">
+<div class="orbital fade" role="img" aria-label="PaleonScore orbital diagram: authenticity about 99 percent, preservation about 98 percent, rarity about 95 percent">
+<div class="tick"></div>
+<div class="ring r1"><i class="node"></i><i class="node n2"></i></div>
+<div class="ring r2"><i class="node"></i></div>
+<div class="ring r3"><i class="node"></i></div>
+<div class="core"><small>PaleonScore</small><b class="aurtext">Composite</b></div></div>
+<ul class="leg fade">
+<li><div><h3><i style="background:var(--gold);box-shadow:0 0 10px var(--gold)"></i>Authenticity</h3><p>Evaluated by the AI authenticity engine</p></div><span class="v">~99%</span></li>
+<li><div><h3><i style="background:#e58fb0;box-shadow:0 0 10px #e58fb0"></i>Preservation</h3><p>Read from internal structure at 0.04μm</p></div><span class="v">~98%</span></li>
+<li><div><h3><i style="background:#4fd1c5;box-shadow:0 0 10px #4fd1c5"></i>Rarity</h3><p>Placed in geological context</p></div><span class="v">~95%</span></li>
+</ul></div></div></section>
+
+<section id="numbers"><div class="wrap">
+<span class="eyebrow">Precision</span>
+<h2 class="serif fade">Measured to<br>the <span class="aurtext">micron.</span></h2>
+<div class="big fade">
+<div><div class="n aurtext">99.8%</div><h3>Accuracy</h3><p>The accuracy of PaleonLabs authentication and dating.</p></div>
+<div><div class="n">0.04<span style="font-size:.4em">μm</span></div><h3>Tomography</h3><p>Synchrotron CT resolution, reading what the surface hides.</p></div>
+<div><div class="n">C-14</div><h3>Carbon dating</h3><p>Dating with stated precision, set against geological context.</p></div>
+</div></div></section>
+
+<section id="method"><div class="wrap">
+<span class="eyebrow">Method</span>
+<h2 class="serif fade">From specimen<br>to <span class="aurtext">certainty.</span></h2>
+<div class="steps fade">
+<div><span class="no">I</span><h3>X-ray tomography</h3><p>Synchrotron CT at 0.04μm exposes internal structure without cutting the specimen.</p></div>
+<div><span class="no">II</span><h3>AI authenticity</h3><p>The authenticity engine evaluates the scan and returns a scored verdict.</p></div>
+<div><span class="no">III</span><h3>Geological context</h3><p>Mapping ties the specimen to its formation, supporting both origin and age.</p></div>
+<div><span class="no">IV</span><h3>Carbon dating</h3><p>Precise dating, combined with everything above into one assessment.</p></div>
+</div></div></section>
+
+<section id="certify"><div class="wrap">
+<span class="eyebrow">Certification</span>
+<h2 class="serif fade">A record that<br>holds up <span class="aurtext">anywhere.</span></h2>
+<div class="certgrid">
+<div class="fade"><p class="sub">Each result is issued as a PDF report and a specimen dashboard, signed digitally by the Chief Stratigrapher.</p>
+<ul class="ck"><li>Digital signature by the Chief Stratigrapher</li><li>PDF report you can hand to a buyer or board</li><li>Specimen dashboard for scans, scores and context</li><li>Authenticity, preservation and rarity in one PaleonScore</li></ul></div>
+<div class="paper fade"><span class="eyebrow">Certificate of authenticity · sample layout</span><h4>Specimen record</h4>
+<div class="row"><span>Authenticity</span><b>~99%</b></div><div class="row"><span>Preservation</span><b>~98%</b></div><div class="row"><span>Rarity</span><b>~95%</b></div><div class="row"><span>CT resolution</span><b>0.04μm</b></div><div class="row"><span>Method accuracy</span><b>99.8%</b></div>
+<div class="sig">Chief Stratigrapher</div><small>Digitally signed</small></div>
+</div>
+<div class="aud fade">
+<div><h3>Collectors</h3><p>Know exactly what you hold, with paper to prove it.</p></div>
+<div><h3>Auction houses</h3><p>Bring a signed report and PaleonScore to every lot.</p></div>
+<div><h3>Museums</h3><p>Verify acquisitions before they enter the collection.</p></div>
+<div><h3>Paleontologists</h3><p>Internal structure, context and dating in a single record.</p></div>
+</div></div></section>
+
+<section class="final" id="contact"><div class="aurora"></div><div class="wrap">
+<span class="eyebrow">The Science of History, The Tech of Tomorrow.</span>
+<h2 class="serif" style="margin:26px 0 40px">Bring us the<br><span class="aurtext">unknowable.</span></h2>
+<a class="btn solid" href="https://paleonlabs.com">Start at paleonlabs.com</a></div></section>
+<footer><div class="wrap"><span>© PaleonLabs</span><span>Unearthing the Incomputable.</span></div></footer>
+<script>
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.fade').forEach(el=>io.observe(el));
+</script></body></html>
