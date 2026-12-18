@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — Lot 001 · Ammonite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0A08;--ink:#EDE4D0;--mute:#8d8574;--gold:#C9A24B;--gold2:#E8C877;--line:rgba(201,162,75,.22)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:300 16px/1.65 Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+nav{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;justify-content:space-between;align-items:baseline;padding:22px 5vw;font-size:11px;letter-spacing:.22em;text-transform:uppercase;mix-blend-mode:normal;background:linear-gradient(#0B0A08,transparent)}
+nav b{font:500 20px 'Cormorant Garamond',serif;letter-spacing:.14em;color:var(--gold2)}
+nav a{color:var(--mute);text-decoration:none;margin-left:28px}nav a:hover{color:var(--gold2)}
+#hero{position:relative;height:100vh;min-height:640px;overflow:hidden;border-bottom:1px solid var(--line)}
+#stage{position:absolute;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+#fallback{display:none;position:absolute;right:4vw;top:50%;transform:translateY(-50%);width:min(52vw,640px)}
+.nogl #fallback{display:block}.nogl #stage{display:none}
+.nogl #fallback path{animation:draw 4s ease forwards;stroke-dasharray:3000;stroke-dashoffset:3000}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero-copy{position:absolute;left:5vw;bottom:9vh;max-width:540px;z-index:5;pointer-events:none}
+.eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+h1{font:300 clamp(54px,8.4vw,128px)/.9 'Cormorant Garamond',serif;margin:18px 0 24px;letter-spacing:-.01em}
+h1 em{color:var(--gold2);font-weight:500}
+.hero-copy p{color:#b9b09c;max-width:420px}
+.hero-copy .cta{pointer-events:auto;display:inline-block;margin-top:28px;padding:13px 26px;border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-size:11px;letter-spacing:.22em;text-transform:uppercase;transition:.3s}
+.hero-copy .cta:hover{background:var(--gold);color:#0B0A08}
+.hint{position:absolute;right:5vw;bottom:5vh;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);z-index:5}
+#hud{position:absolute;z-index:10;pointer-events:none;width:210px;padding:14px 16px;background:rgba(11,10,8,.88);border:1px solid var(--gold);opacity:0;transform:translate(14px,14px);transition:opacity .2s}
+#hud.on{opacity:1}
+#hud small{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+#hud .v{font:300 44px/1 'Cormorant Garamond',serif;color:var(--gold2);margin:6px 0 2px}
+#hud .v i{font-size:16px;color:var(--mute)}
+#hud .bar{height:2px;background:var(--line);margin:8px 0}#hud .bar span{display:block;height:100%;background:var(--gold2)}
+#hud p{font-size:12px;color:#b9b09c;line-height:1.45}
+section{padding:14vh 5vw;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;max-width:1360px}
+.lot{grid-column:1/6}
+.lot .no{font:300 clamp(90px,13vw,200px)/.8 'Cormorant Garamond',serif;color:transparent;-webkit-text-stroke:1px var(--gold);}
+h2{font:300 clamp(36px,4.6vw,66px)/1 'Cormorant Garamond',serif;margin:20px 0}
+h2 em{color:var(--gold2)}
+.cat{grid-column:7/13;padding-top:10px}
+.cat dl{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--line)}
+.cat dt,.cat dd{padding:14px 0;border-bottom:1px solid var(--line)}
+.cat dt{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);padding-top:17px}
+.cat dd{font:400 20px 'Cormorant Garamond',serif}
+.cat p.note{margin-top:28px;color:#b9b09c;font-size:15px}
+.est{margin-top:70px;grid-column:1/13}
+.est h3{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:400;margin-bottom:26px}
+.row{display:grid;grid-template-columns:200px 1fr 220px;align-items:center;gap:24px;padding:20px 0;border-top:1px solid var(--line)}
+.row .lab{font:italic 400 22px 'Cormorant Garamond',serif}
+.track{position:relative;height:34px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+.range{position:absolute;top:10px;height:14px;background:linear-gradient(90deg,#6b5320,var(--gold2));transform-origin:left;transform:scaleX(0);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+.in .range{transform:scaleX(1)}
+.row .val{font:300 28px 'Cormorant Garamond',serif;text-align:right;color:var(--gold2)}
+.cert{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;max-width:1360px}
+.cert .l{grid-column:1/6}.cert .l p{color:#b9b09c;margin-bottom:16px;max-width:440px}
+.doc{grid-column:7/13;border:1px solid var(--gold);padding:44px;position:relative;background:linear-gradient(160deg,#14110b,#0B0A08)}
+.doc:before{content:"";position:absolute;inset:7px;border:1px solid var(--line);pointer-events:none}
+.doc .t{font:500 12px Inter;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);text-align:left}
+.doc h4{font:300 34px/1.1 'Cormorant Garamond',serif;margin:14px 0 22px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:26px}
+.scores div{padding:16px 0}.scores b{display:block;font:300 40px 'Cormorant Garamond',serif;color:var(--gold2)}.scores span{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.sig{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.sig svg{width:200px;height:70px}.sig path{fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900}
+.in .sig path{animation:draw 3s .4s ease forwards}
+.hash{font:400 10px/1.6 ui-monospace,Menlo,monospace;color:var(--mute);word-break:break-all;max-width:230px;text-align:right}
+.hash b{color:var(--gold);font-weight:400}
+footer{padding:10vh 5vw 8vh;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:30px}
+footer .big{font:300 clamp(32px,4vw,56px)/1.05 'Cormorant Garamond',serif;max-width:620px}
+footer small{color:var(--mute);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+@media(max-width:860px){.lot,.cat,.cert .l,.doc{grid-column:1/-1}.row{grid-template-columns:1fr 90px;}.row .track{grid-column:1/-1;order:3}.hero-copy{bottom:14vh}nav a{display:none}.sig{flex-direction:column;align-items:flex-start}.hash{text-align:left}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.range{transform:scaleX(1)}.sig path{stroke-dashoffset:0}}
+</style></head>
+<body>
+<nav><b>PALEONLABS</b><div><a href="#lot">Lot 001</a><a href="#estimate">Estimate</a><a href="#cert">Certification</a></div></nav>
+
+<header id="hero">
+  <div id="stage"></div>
+  <svg id="fallback" viewBox="-110 -110 220 220" fill="none" stroke="#C9A24B" stroke-width="1.2" aria-label="Ammonite spiral"><path id="fbp"/></svg>
+  <div id="hud"><small id="hk"></small><div class="v"><span id="hv"></span><i>/100</i></div><div class="bar"><span id="hb"></span></div><p id="ht"></p></div>
+  <div class="hero-copy">
+    <div class="eyebrow">Fine Fossils · Authenticated by PaleonScore</div>
+    <h1>Provenance,<br><em>in every chamber.</em></h1>
+    <p>An AI authentication instrument for fossils at auction. Each whorl of this ammonite is one measure of trust. Touch a chamber to read it.</p>
+    <a class="cta" href="#lot">View Lot 001</a>
+  </div>
+  <div class="hint">Hover a chamber · Drag to turn</div>
+</header>
+
+<section id="lot"><div class="grid">
+  <div class="lot"><div class="eyebrow">Evening Sale · Natural History</div><div class="no">001</div>
+    <h2>Perisphinctes <em>aureus</em>,<br>a coiled ammonite</h2></div>
+  <div class="cat"><dl>
+    <dt>Period</dt><dd>Upper Jurassic, c. 160 million years</dd>
+    <dt>Locality</dt><dd>Solnhofen Formation, Bavaria</dd>
+    <dt>Dimensions</dt><dd>Diameter 31 cm · Weight 4.2 kg</dd>
+    <dt>Preservation</dt><dd>Pyritised shell, original suture lines intact</dd>
+    <dt>Prep</dt><dd>Air-abrasive, no infill detected</dd>
+    <dt>PaleonScore</dt><dd>94 / 100 — Grade A</dd></dl>
+    <p class="note">The phragmocone shows thirty-one septal chambers, each scanned and scored independently. The model found no composite material, no re-carved sutures and no sign of restoration beyond the outer keel.</p></div>
+  <div class="est" id="estimate"><h3>Estimate ranges · USD</h3>
+    <div class="row"><div class="lab">Low estimate</div><div class="track"><div class="range" style="left:0;width:34%"></div></div><div class="val">18,000 – 24,000</div></div>
+    <div class="row"><div class="lab">Auction estimate</div><div class="track"><div class="range" style="left:30%;width:34%"></div></div><div class="val">26,000 – 38,000</div></div>
+    <div class="row"><div class="lab">Certified premium</div><div class="track"><div class="range" style="left:58%;width:42%"></div></div><div class="val">42,000 – 61,000</div></div>
+    <p style="color:var(--mute);font-size:13px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px">Estimates are indicative. A PaleonScore of 90 or above has historically carried a premium over uncertified comparables.</p>
+  </div>
+</div></section>
+
+<section id="cert"><div class="cert">
+  <div class="l"><div class="eyebrow">Certification</div><h2>Signed, sealed, <em>verifiable.</em></h2>
+    <p>Every report is countersigned by our paleontology review panel and sealed with a cryptographic hash of the scan data. Buyers, insurers and heirs can confirm a certificate years later without calling us.</p>
+    <p>Change one pixel of the underlying scan and the signature no longer matches.</p></div>
+  <div class="doc"><div class="t">Certificate of Authenticity · No. PL-2026-0001</div>
+    <h4>Lot 001 — Perisphinctes aureus</h4>
+    <div class="scores"><div><b>96</b><span>Authenticity</span></div><div><b>91</b><span>Preservation</span></div><div><b>94</b><span>Rarity</span></div></div>
+    <div class="sig"><svg viewBox="0 0 200 70"><path d="M6 50C20 10 34 8 30 34S20 62 44 30s18 26 36 4 14-22 22-4 10 20 28-2 14-4 30-10 18 8 34 0"/></svg>
+    <div class="hash"><b>SHA-256</b><br>9f2c·41ab·e7d0·5b18·c3a6·7710·0d9e·ab42<br>Signed 18 Dec 2026</div></div></div>
+</div></section>
+
+<footer><div class="big">Bid with the confidence of a <em class="serif" style="color:var(--gold2)">catalogued</em> provenance.</div><small>© 2026 PaleonLabs · Concept TJ-02 Ammonite</small></footer>
+
+<script>
+// fallback spiral path + reveal observer (works without WebGL)
+(function(){let d='';for(let t=0;t<=6*Math.PI;t+=.1){const r=4*Math.exp(.19*t)/ (Math.exp(.19*6*Math.PI)/100);d+=(t?'L':'M')+(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1)}document.getElementById('fbp').setAttribute('d',d)})();
+const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('in')),{threshold:.25});
+document.querySelectorAll('.est,.doc').forEach(el=>io.observe(el));
+</script>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+const hero=document.getElementById('hero');
+try{
+const THREE=await import('three');
+const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+const c=document.createElement('canvas');if(!(c.getContext('webgl2')||c.getContext('webgl')))throw 0;
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x0B0A08,.035);
+const cam=new THREE.PerspectiveCamera(38,1,.1,100);
+const wide=()=>innerWidth>860;
+const controls=new OrbitControls(cam,renderer.domElement);
+controls.enableZoom=false;controls.enablePan=false;controls.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0xffe6b0,0x1a1208,.6));
+const k=new THREE.DirectionalLight(0xffd98a,2.6);k.position.set(5,6,6);scene.add(k);
+const k2=new THREE.PointLight(0xc9a24b,30,30);k2.position.set(-6,-3,4);scene.add(k2);
+
+// log spiral: centre curve r=a e^(b t); tube radius shrinks toward the centre end... outer whorl largest
+const TURNS=3.1,N=31,b=.21,tMax=TURNS*2*Math.PI,a=.18;
+const R=t=>a*Math.exp(b*t);
+class Spiral extends THREE.Curve{constructor(t0,t1){super();this.t0=t0;this.t1=t1}
+ getPoint(u,o=new THREE.Vector3()){const t=this.t0+(this.t1-this.t0)*u,r=R(t);return o.set(r*Math.cos(t),r*Math.sin(t),Math.sin(t*.5)*.0)}}
+const rad=t=>.05+.5*Math.exp(b*(t-tMax)) *1.15; // decreasing toward core
+const group=new THREE.Group();scene.add(group);
+const metrics=[
+ {k:'Authenticity',t:'Matrix, sutures and shell microstructure agree with Solnhofen reference scans.'},
+ {k:'Preservation',t:'Pyritised shell retained; hairline stress fractures only in the body chamber.'},
+ {k:'Rarity',t:'Fewer than 40 comparable specimens at this diameter appear in 20 years of sales.'}];
+const chambers=[];const mats=[];
+const tStart=.25*Math.PI;
+for(let i=0;i<N;i++){
+ const t0=tStart+(tMax-tStart)*i/N,t1=tStart+(tMax-tStart)*(i+1)/N;
+ const segs=12;const curve=new Spiral(t0,t1);
+ // tapered tube: build via TubeGeometry then rescale cross-section by radius at ring
+ const g=new THREE.TubeGeometry(curve,segs,1,28,false);
+ const pos=g.attributes.position;const frames=curve.computeFrenetFrames(segs,false);
+ const rings=segs+1,rs=28+1;
+ for(let r=0;r<rings;r++){const u=r/segs,t=t0+(t1-t0)*u,p=curve.getPoint(u),rr=rad(t)*.5*(1+.0);
+  for(let s=0;s<rs;s++){const idx=r*rs+s;const v=new THREE.Vector3().fromBufferAttribute(pos,idx).sub(p).multiplyScalar(rr).add(p);
+   // flatten into a coiled disc
+   v.z*=.55;pos.setXYZ(idx,v.x,v.y,v.z)}}
+ g.computeVertexNormals();
+ const m=metrics[i%3];
+ const mat=new THREE.MeshStandardMaterial({color:0xC9A24B,metalness:.9,roughness:.32+.1*((i%2)),emissive:0x2a1a00,emissiveIntensity:.5});
+ const mesh=new THREE.Mesh(g,mat);mesh.userData={i,metric:m,score:[96,91,94][i%3]-((i*7)%5)};
+ group.add(mesh);chambers.push(mesh);mats.push(mat);
+ // septal ring at chamber boundary
+ const p=curve.getPoint(0),tg=curve.getTangent(0);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(rad(t0)*.5*1.03,.012+rad(t0)*.03,8,40),new THREE.MeshStandardMaterial({color:0x6b5320,metalness:1,roughness:.4}));
+ ring.scale.z=.55;
+ const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),tg);
+ ring.quaternion.copy(q);ring.position.copy(p);group.add(ring);
+}
+const tilt=new THREE.Group();scene.add(tilt);tilt.add(group);
+tilt.rotation.x=-.55;tilt.rotation.y=.25;
+const S=.27;tilt.scale.setScalar(S);
+// shift so the visual mass (centre of outer whorl) sits near origin
+tilt.position.set(wide()?3.2:0,wide()?-.2:1.6,0);
+const holder=group;
+// dust
+const DN=700,dp=new Float32Array(DN*3),dv=[];
+for(let i=0;i<DN;i++){dp.set([(Math.random()-.5)*26,(Math.random()-.5)*16,(Math.random()-.5)*14],i*3);dv.push(.1+Math.random()*.25)}
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0xE8C877,size:.04,transparent:true,opacity:.65,depthWrite:false,blending:THREE.AdditiveBlending}));
+scene.add(dust);
+
+function layout(){const w=hero.clientWidth,h=hero.clientHeight;renderer.setSize(w,h);cam.aspect=w/h;
+ cam.position.set(0,0,wide()?12:15);cam.updateProjectionMatrix()}
+layout();addEventListener('resize',layout);
+
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(9,9);let hov=null,mx=0,my=0;
+const hud=document.getElementById('hud');
+renderer.domElement.addEventListener('pointermove',e=>{const r=renderer.domElement.getBoundingClientRect();
+ mx=e.clientX-r.left;my=e.clientY-r.top;mouse.set(mx/r.width*2-1,-(my/r.height)*2+1)});
+renderer.domElement.addEventListener('pointerleave',()=>mouse.set(9,9));
+function show(m){document.getElementById('hk').textContent='Chamber '+String(m.userData.i+1).padStart(2,'0')+' · '+m.userData.metric.k;
+ document.getElementById('hv').textContent=m.userData.score;document.getElementById('hb').style.width=m.userData.score+'%';
+ document.getElementById('ht').textContent=m.userData.metric.t}
+const clock=new THREE.Clock();let spin=0;
+renderer.setAnimationLoop(()=>{const dt=clock.getDelta();
+ if(!hov)spin+=dt*.12;group.rotation.z=spin;
+ dust.rotation.y+=dt*.02;const a=dg.attributes.position;for(let i=0;i<DN;i++){let y=a.getY(i)+dv[i]*dt;if(y>8)y=-8;a.setY(i,y)}a.needsUpdate=true;
+ controls.update();
+ ray.setFromCamera(mouse,cam);const hit=ray.intersectObjects(chambers)[0];const m=hit?hit.object:null;
+ if(m!==hov){if(hov){hov.material.emissive.setHex(0x2a1a00);hov.material.emissiveIntensity=.5;hov.material.color.setHex(0xC9A24B)}
+  hov=m;if(m){m.material.emissive.setHex(0xffc24a);m.material.emissiveIntensity=.9;m.material.color.setHex(0xfff0c0);show(m)}
+  hud.classList.toggle('on',!!m);renderer.domElement.style.cursor=m?'pointer':'grab'}
+ if(m){const r=hero.getBoundingClientRect();hud.style.left=Math.min(mx,r.width-230)+'px';hud.style.top=Math.min(my,r.height-170)+'px'}
+ renderer.render(scene,cam)});
+}catch(e){console.warn(e);hero.classList.add('nogl');document.body.classList.add('nogl')}
+</script>
+</body></html>

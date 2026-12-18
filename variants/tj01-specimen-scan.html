@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — TJ-01 Specimen Scan</title>
+<meta name="description" content="PaleonLabs authenticates and dates fossils: synchrotron tomography at 0.04 μm, an AI authenticity engine, and a signed PaleonScore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<style>
+:root{--bg:#050607;--ink:#e9eeea;--dim:#8a9692;--faint:#2a3330;--teal:#19e6d0;--mag:#ff2fa0;--line:rgba(233,238,234,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;font-weight:400;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.serif{font-family:'Fraunces',Georgia,serif}
+.mono{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:500}
+.t{color:var(--teal)}.m{color:var(--mag)}
+
+/* NAV */
+nav{position:absolute;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:1.4rem clamp(1.2rem,4vw,3.5rem)}
+.logo{font-weight:600;letter-spacing:.22em;font-size:.82rem;display:flex;align-items:center;gap:.7rem}
+.logo i{width:10px;height:10px;border:1.5px solid var(--teal);border-radius:50%;position:relative;display:block}
+.logo i:after{content:"";position:absolute;inset:2px;background:var(--mag);border-radius:50%}
+nav ul{display:flex;gap:2rem;list-style:none}
+nav ul a{font-size:.78rem;color:var(--dim);transition:color .2s}
+nav ul a:hover{color:var(--ink)}
+.navcta{border:1px solid var(--line);padding:.55rem 1rem;font-size:.78rem;transition:.2s}
+.navcta:hover{border-color:var(--teal);color:var(--teal)}
+
+/* HERO */
+.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;border-bottom:1px solid var(--line)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+#gl:active{cursor:grabbing}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(60% 70% at 68% 48%,transparent 40%,rgba(5,6,7,.85) 100%),linear-gradient(90deg,rgba(5,6,7,.9) 0,transparent 38%)}
+.copy{position:absolute;z-index:3;left:clamp(1.2rem,4vw,3.5rem);bottom:clamp(1.5rem,5vh,3.5rem);width:min(30rem,88vw);pointer-events:none}
+.copy a{pointer-events:auto}
+.spec-id{display:flex;gap:1rem;align-items:center;margin-bottom:1.2rem}
+.spec-id b{display:inline-block;width:2.2rem;height:1px;background:var(--mag)}
+h1{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(2.7rem,5.3vw,5.6rem);line-height:.96;letter-spacing:-.025em;font-variation-settings:"opsz" 144}
+h1 em{font-style:italic;font-weight:300;color:var(--teal)}
+.lede{margin-top:1.3rem;color:#b3beb9;font-size:.98rem;max-width:27rem}
+.tag{margin-top:.9rem;font-family:'Fraunces',serif;font-style:italic;font-weight:300;color:var(--dim);font-size:.95rem}
+.cta{margin-top:1.6rem;display:flex;gap:.9rem;flex-wrap:wrap}
+.btn{font-size:.82rem;font-weight:500;padding:.8rem 1.3rem;border:1px solid var(--teal);background:var(--teal);color:#021210;transition:.2s}
+.btn:hover{background:transparent;color:var(--teal)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+
+.score{position:absolute;z-index:3;right:clamp(1.2rem,4vw,3.5rem);bottom:clamp(1.5rem,5vh,3.5rem);width:15.5rem;border-top:1px solid var(--mag);padding-top:.8rem;pointer-events:none}
+.score .num{font-family:'Fraunces',serif;font-weight:300;font-size:5.2rem;line-height:1;letter-spacing:-.04em;font-feature-settings:"tnum" 1;font-variation-settings:"opsz" 144}
+.score .row{display:flex;justify-content:space-between;font-size:.72rem;color:var(--dim);margin-top:.5rem;font-feature-settings:"tnum" 1}
+.score .bar{height:2px;background:var(--faint);margin-top:.25rem}
+.score .bar i{display:block;height:100%;width:0;background:var(--teal)}
+.score .state{margin-top:.9rem;min-height:1em}
+
+.hud{position:absolute;z-index:3;left:clamp(1.2rem,4vw,3.5rem);top:5.2rem;pointer-events:none;display:flex;flex-direction:column;gap:.3rem}
+.hud .mono span{color:var(--ink)}
+
+#lines{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#lines line{stroke:var(--teal);stroke-width:1;opacity:0;transition:opacity .6s}
+#lines line.on{opacity:.8}
+.callout{position:absolute;z-index:3;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .6s;font-size:.74rem;color:#b3beb9;text-shadow:0 0 8px #050607,0 0 3px #050607;line-height:1.35;white-space:nowrap}
+.callout.on{opacity:1}
+.callout b{display:block;font-family:'Fraunces',serif;font-weight:400;font-size:1.55rem;color:var(--ink);letter-spacing:-.01em;line-height:1.05}
+.callout .d{position:absolute;width:7px;height:7px;background:var(--mag);border-radius:50%;left:-3.5px;top:-3.5px;box-shadow:0 0 0 4px rgba(255,47,160,.18)}
+.callout .lab{position:absolute;padding:.1rem 0}
+.callout .lab.r{text-align:right}
+
+/* fallback */
+#fallback{position:absolute;inset:0;display:none;z-index:0}
+#fallback svg{position:absolute;right:2%;top:12%;width:66%;height:62%}
+.nogl #fallback{display:block}.nogl #gl{display:none}
+.nogl .hero:before{background:linear-gradient(90deg,rgba(5,6,7,.9) 0,transparent 38%)}
+
+/* SECTIONS */
+section{padding:clamp(4rem,10vw,9rem) clamp(1.2rem,4vw,3.5rem)}
+.wrap{max-width:84rem;margin:0 auto}
+h2{font-family:'Fraunces',serif;font-weight:300;font-size:clamp(2rem,4vw,3.7rem);line-height:1.02;letter-spacing:-.02em;font-variation-settings:"opsz" 144}
+h2 em{font-style:italic;color:var(--teal)}
+.how{display:grid;grid-template-columns:5fr 7fr;gap:clamp(2rem,6vw,6rem)}
+.how .side{position:sticky;top:3rem;align-self:start}
+.how .side p{margin-top:1.2rem;color:#a7b2ad;max-width:26rem}
+.mini{position:relative;width:100%;aspect-ratio:1/1;max-width:26rem;margin-top:2rem;border:1px solid var(--line);background:radial-gradient(circle at 50% 50%,rgba(25,230,208,.06),transparent 65%)}
+.mini canvas{width:100%;height:100%;display:block;cursor:grab}
+.mini .cap{position:absolute;left:.8rem;bottom:.6rem;pointer-events:none}
+.steps{list-style:none;counter-reset:s}
+.step{display:grid;grid-template-columns:5.5rem 1fr;gap:1rem;padding:2.2rem 0;border-top:1px solid var(--line)}
+.step:last-child{border-bottom:1px solid var(--line)}
+.step .n{font-family:'Fraunces',serif;font-weight:300;font-size:3.6rem;line-height:.9;color:var(--faint);font-feature-settings:"tnum" 1;transition:color .3s}
+.step:hover .n{color:var(--mag)}
+.step h3{font-weight:500;font-size:1.25rem;letter-spacing:-.01em}
+.step p{color:#a7b2ad;margin-top:.5rem;max-width:34rem;font-size:.95rem}
+.step .k{margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap}
+.step .k span{font-size:.7rem;border:1px solid var(--line);padding:.15rem .55rem;color:var(--dim)}
+.step:nth-child(even){margin-left:clamp(0rem,4vw,4rem)}
+
+.band{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
+.band div{padding:2.2rem clamp(1rem,2vw,2rem);border-right:1px solid var(--line)}
+.band div:last-child{border:0}
+.band b{display:block;font-family:'Fraunces',serif;font-weight:300;font-size:clamp(2.2rem,4vw,3.6rem);letter-spacing:-.03em;line-height:1}
+
+.cert{display:grid;grid-template-columns:6fr 5fr;gap:clamp(2rem,6vw,6rem);align-items:center;background:linear-gradient(180deg,transparent,rgba(25,230,208,.03))}
+.certcard{position:relative;border:1px solid var(--line);background:#0a0d0d;padding:2rem;transform:rotate(-1.2deg);box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 8px rgba(255,255,255,.015)}
+.certcard:before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:linear-gradient(var(--teal),var(--mag))}
+.certcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.certcard .mini{margin:0;width:8.5rem;max-width:none;border:0;background:none;flex:none}
+.certcard h4{font-family:'Fraunces',serif;font-weight:300;font-size:1.9rem;line-height:1.05;margin-top:.5rem;letter-spacing:-.01em}
+.certcard dl{display:grid;grid-template-columns:auto 1fr;gap:.45rem 1.6rem;margin-top:1.6rem;font-size:.82rem;border-top:1px solid var(--line);padding-top:1.2rem}
+.certcard dt{color:var(--dim)}.certcard dd{font-feature-settings:"tnum" 1}
+.sig{margin-top:1.8rem;padding-top:1rem;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:flex-end;gap:1rem}
+.sig .s{font-family:'Fraunces',serif;font-style:italic;font-weight:300;font-size:2rem;color:var(--teal);line-height:1}
+.hash{font-size:.62rem;color:var(--dim);letter-spacing:.06em;word-break:break-all;max-width:11rem;text-align:right}
+.cert .txt p{margin-top:1.2rem;color:#a7b2ad;max-width:30rem}
+.cert ul{list-style:none;margin-top:1.6rem}
+.cert li{padding:.7rem 0;border-top:1px solid var(--line);font-size:.92rem;display:flex;gap:.8rem}
+.cert li:before{content:"";width:6px;height:6px;margin-top:.55rem;background:var(--mag);flex:none}
+
+.dash{display:grid;grid-template-columns:4fr 8fr;gap:clamp(2rem,5vw,5rem)}
+.dash p{margin-top:1.2rem;color:#a7b2ad;max-width:24rem}
+table{width:100%;border-collapse:collapse;font-size:.86rem;font-feature-settings:"tnum" 1}
+th{font-weight:500;text-align:left;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:.8rem .6rem;border-bottom:1px solid var(--line)}
+td{padding:1rem .6rem;border-bottom:1px solid var(--line)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.sc{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:400}
+.pill{font-size:.68rem;padding:.12rem .55rem;border:1px solid var(--teal);color:var(--teal)}
+.pill.r{border-color:var(--dim);color:var(--dim)}.pill.f{border-color:var(--mag);color:var(--mag)}
+.tbl{border:1px solid var(--line);padding:.6rem 1.2rem 1rem;background:#080a0a;overflow-x:auto}
+.tbl .mono{padding:.6rem 0}
+
+footer{padding:clamp(4rem,9vw,8rem) clamp(1.2rem,4vw,3.5rem) 2.5rem;border-top:1px solid var(--line)}
+footer h2{font-size:clamp(2.4rem,6.5vw,6.5rem);max-width:15ch}
+footer .who{display:flex;gap:2.2rem;flex-wrap:wrap;margin-top:2rem}
+footer .bot{margin-top:5rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+@media (max-width:900px){
+ nav ul{display:none}
+ .how,.cert,.dash{grid-template-columns:1fr}
+ .how .side{position:static}
+ .band{grid-template-columns:1fr 1fr}.band div:nth-child(2){border-right:0}.band div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .score{top:4.4rem;bottom:auto;width:9.5rem;right:1rem}.score .num{font-size:3.2rem}.score .row:nth-of-type(n+3){display:none}.score .state{display:none}
+ .hud{display:none}
+ .hero:before{background:linear-gradient(0deg,rgba(5,6,7,.95) 0,transparent 55%)}
+ .step:nth-child(even){margin-left:0}.step{grid-template-columns:3.6rem 1fr}.step .n{font-size:2.4rem}
+ .callout.c3,.callout.c4{display:none}
+ #lines line.l3,#lines line.l4{display:none}
+ .copy{bottom:1.2rem}.lede{font-size:.9rem}
+ #fallback svg{width:96%;right:2%;top:10%;height:42%}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="hero">
+  <nav>
+    <a class="logo" href="#"><i></i>PALEONLABS</a>
+    <ul><li><a href="#how">How it works</a></li><li><a href="#cert">Certification</a></li><li><a href="#dash">Dashboard</a></li></ul>
+    <a class="navcta" href="#contact">Request a scan</a>
+  </nav>
+
+  <canvas id="gl" aria-label="Interactive 3D scan of a T. rex skull"></canvas>
+  <div id="fallback"><svg id="fsvg" viewBox="-5.6 -3 11.2 6" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+  <svg id="lines"></svg>
+
+  <div class="callout c1" data-a="-3.2,-0.42" data-d="-60,-170" data-al="r" data-x="-3.2"><b>0.04 μm</b>voxel pitch<br>at the tooth row<div class="d"></div></div>
+  <div class="callout c2" data-a="-3.6,-1.3" data-d="-20,120" data-al="r" data-x="-1.5"><b>Matrix continuity</b>AI authenticity engine<br>no composite seams found<div class="d"></div></div>
+  <div class="callout c3" data-a="1.0,2.2" data-d="-20,-100" data-al="r" data-x="1.0"><b>Synchrotron CT</b>full-volume tomography<br>of the braincase<div class="d"></div></div>
+  <div class="callout c4" data-a="4.3,1.5" data-d="-10,-110" data-al="r" data-x="4.3"><b>Context mapped</b>geological placement<br>+ carbon dating<div class="d"></div></div>
+
+  <div class="hud mono">
+    <div>Specimen <span>TJ-01</span> · Tyrannosaurus rex · cranium</div>
+    <div>Pass <span id="pass">—</span> · <span id="phase">Initialising</span></div>
+  </div>
+
+  <div class="copy">
+    <div class="spec-id mono"><b></b>Specimen scan · illustrative</div>
+    <h1>Unearthing the <em>incomputable.</em></h1>
+    <p class="lede">PaleonLabs authenticates and dates fossils: synchrotron tomography at 0.04 μm, an AI authenticity engine, and a signed PaleonScore you can put in the catalogue.</p>
+    <p class="tag">The Science of History, The Tech of Tomorrow.</p>
+    <div class="cta"><a class="btn" href="#contact">Request a specimen scan</a><a class="btn ghost" href="#cert">See a certificate</a></div>
+  </div>
+
+  <div class="score" aria-live="off">
+    <div class="mono">PaleonScore · composite integrity</div>
+    <div class="num" id="score">0.0</div>
+    <div class="row"><span>Authenticity</span><span id="vA">~0%</span></div><div class="bar"><i id="bA"></i></div>
+    <div class="row"><span>Preservation</span><span id="vP">~0%</span></div><div class="bar"><i id="bP"></i></div>
+    <div class="row"><span>Rarity</span><span id="vR">~0%</span></div><div class="bar"><i id="bR" style="background:var(--mag)"></i></div>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap how">
+    <div class="side">
+      <div class="mono"><span class="m">01</span> — Method</div>
+      <h2 style="margin-top:1rem">Four instruments, <em>one record.</em></h2>
+      <p>Every specimen passes the same chain. Nothing is scored on appearance alone — the inside of the fossil has to agree with the outside, and both have to agree with the ground it came from.</p>
+      <div class="mini"><canvas id="ammo"></canvas><div class="cap mono">Ammonite · log-spiral whorl · drag</div></div>
+    </div>
+    <ol class="steps">
+      <li class="step"><div class="n">01</div><div><h3>Advanced X-ray tomography</h3><p>Synchrotron CT resolves internal structure down to 0.04 μm: growth lines, bone histology, infilled voids and anything that was added later.</p><div class="k"><span>0.04 μm</span><span>synchrotron CT</span></div></div></li>
+      <li class="step"><div class="n">02</div><div><h3>AI authenticity engine</h3><p>The volume is read for discontinuities — glue planes, resin fills, composite joins, mismatched mineralisation — and returned as an authenticity sub-score.</p><div class="k"><span>composite detection</span><span>restoration mapping</span></div></div></li>
+      <li class="step"><div class="n">03</div><div><h3>Geological context &amp; dating</h3><p>Matrix is mapped to its formation and compared to the claimed locality. Carbon dating is applied where the material allows it.</p><div class="k"><span>context mapping</span><span>carbon dating</span></div></div></li>
+      <li class="step"><div class="n">04</div><div><h3>Certification</h3><p>Findings fold into a single PaleonScore with authenticity, preservation and rarity shown separately, then are signed and issued as a PDF report.</p><div class="k"><span>PaleonScore</span><span>digital signature</span><span>PDF report</span></div></div></li>
+    </ol>
+  </div>
+</section>
+
+<div class="band">
+  <div><b class="t">99.8%</b><span class="mono">reported accuracy</span></div>
+  <div><b>0.04 μm</b><span class="mono">tomographic resolution</span></div>
+  <div><b>94.2</b><span class="mono">sample PaleonScore, TJ-01</span></div>
+  <div><b>4</b><span class="mono">who we work with: collectors · auction houses · museums · paleontologists</span></div>
+</div>
+
+<section id="cert" class="cert">
+  <div class="certcard">
+    <div class="top">
+      <div><div class="mono">Certificate of authenticity · sample</div><h4>Tyrannosaurus rex<br><span style="color:var(--dim)">cranium, specimen TJ-01</span></h4></div>
+      <div class="mini"><canvas id="vert"></canvas></div>
+    </div>
+    <dl>
+      <dt>PaleonScore</dt><dd class="serif" style="font-size:1.3rem">94.2</dd>
+      <dt>Authenticity</dt><dd>~99%</dd>
+      <dt>Preservation</dt><dd>~98%</dd>
+      <dt>Rarity</dt><dd>~95%</dd>
+      <dt>Imaging</dt><dd>Synchrotron CT · 0.04 μm</dd>
+      <dt>Report</dt><dd>PDF, digitally signed</dd>
+    </dl>
+    <div class="sig"><div><div class="s">Chief Stratigrapher</div><div class="mono" style="margin-top:.4rem">Digital signature</div></div><div class="hash">9F3A·C1B7·44E0·D82A·6B15·0E9C·7A32·F1D4</div></div>
+  </div>
+  <div class="txt">
+    <div class="mono"><span class="m">02</span> — Certification</div>
+    <h2 style="margin-top:1rem">A score that <em>survives</em> the auction room.</h2>
+    <p>The certificate is the product. It gives a buyer, a curator or a cataloguer one number to start from and the evidence to argue with it.</p>
+    <ul><li>PaleonScore is a composite — authenticity, preservation and rarity stay visible underneath it.</li><li>Signed by the Chief Stratigrapher, so the claim has a name behind it.</li><li>Delivered as a PDF report that travels with the specimen.</li></ul>
+  </div>
+</section>
+
+<section id="dash">
+  <div class="wrap dash">
+    <div>
+      <div class="mono"><span class="m">03</span> — Dashboard</div>
+      <h2 style="margin-top:1rem">Your whole <em>collection,</em> scored.</h2>
+      <p>Specimen dashboards keep every scan, report and score in one place — for a private cabinet, a sale catalogue or a museum store-room.</p>
+    </div>
+    <div class="tbl">
+      <div class="mono">Specimens · illustrative data</div>
+      <table>
+        <tr><th>ID</th><th>Specimen</th><th>PaleonScore</th><th>Status</th></tr>
+        <tr><td>TJ-01</td><td>Tyrannosaurus rex · cranium</td><td class="sc">94.2</td><td><span class="pill">Certified</span></td></tr>
+        <tr><td>AM-17</td><td>Ammonite · whorl</td><td class="sc">91.6</td><td><span class="pill">Certified</span></td></tr>
+        <tr><td>VT-04</td><td>Hadrosaur · vertebra</td><td class="sc">87.3</td><td><span class="pill r">In review</span></td></tr>
+        <tr><td>TR-09</td><td>Trilobite · slab</td><td class="sc">61.0</td><td><span class="pill f">Composite matrix</span></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="mono">PaleonLabs</div>
+  <h2 style="margin-top:1rem">Bring us the <em>specimen.</em></h2>
+  <div class="cta" style="margin-top:2rem"><a class="btn" href="mailto:hello@paleonlabs.com">Request a scan</a></div>
+  <div class="who mono"><span>Collectors</span><span>Auction houses</span><span>Museums</span><span>Paleontologists</span></div>
+  <div class="bot mono"><span>Unearthing the Incomputable.</span><span>© PaleonLabs — concept TJ-01</span></div>
+</footer>
+
+<script type="module">
+/* ---------- shared geometry: T. rex skull profile (x: snout -> occiput, y up) ---------- */
+const ell=(cx,cy,rx,ry,n=28)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2;return[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]});
+const UPPER={outer:[[-5.0,.1],[-4.7,.85],[-3.7,1.25],[-2.7,1.5],[-1.7,1.85],[-.7,2.3],[.4,2.35],[1.2,2.05],[2.3,2.0],[3.3,1.9],[4.1,1.5],[4.7,.8],[4.85,-.2],[4.6,-1.2],[3.9,-1.9],[3.1,-2.1],[2.6,-1.4],[2.0,-.8],[1.0,-.45],[-.5,-.4],[-2,-.35],[-3.5,-.3],[-4.7,-.3],[-5.0,-.2]],
+ holes:[ell(.2,1.0,.45,.6),[[-2.1,.35],[-.9,.3],[-1.2,1.25],[-1.9,1.1]],ell(-4.0,.65,.3,.2,16),ell(2.7,.7,.55,.75)]};
+const JAW={outer:[[-4.9,-.7],[-3.5,-.78],[-2,-.85],[-.5,-.95],[1.0,-1.1],[2.3,-1.35],[3.0,-1.6],[2.6,-2.0],[1.5,-2.35],[0,-2.25],[-1.5,-1.85],[-3,-1.45],[-4.4,-1.2],[-4.95,-1.0]],
+ holes:[ell(.5,-1.55,.55,.22,18)]};
+const SHAPES=[UPPER,JAW];
+const hw=x=>.5+.11*(x+5);               // half-width (z) grows toward the back of the skull
+const TEETH=[];
+for(let x=-4.8;x<=.4;x+=.37){const L=.45+.3*Math.exp(-((x+3.6)**2)/6);for(const s of[-1,1])TEETH.push({x,y:-.36,z:s*hw(x)*.78,L,dir:-1})}
+for(let x=-4.6;x<=-.2;x+=.44){for(const s of[-1,1])TEETH.push({x,y:-.78,z:s*hw(x)*.72,L:.34,dir:1})}
+
+const hero=document.getElementById('hero');
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* ---------- timeline ---------- */
+const S0=3.0,SW=3.2,HOLD=1.4,FADE=1.0,P=SW+HOLD+FADE+1.0;
+function tl(t){
+  const o={assemble:clamp((t-.2)/2.9,0,1),scanX:-7,solid:0,plane:0,prog:0,pass:0,phase:t<3?'Assembling scan points':'Idle'};
+  if(t<S0)return o;
+  const k=Math.floor((t-S0)/P),l=(t-S0)-k*P;o.pass=k+1;
+  o.prog=k===0?clamp(l/SW,0,1):1;
+  if(l<SW){const p=l/SW;o.scanX=-5.8+11.6*p;o.solid=1;o.plane=Math.min(1,p*10,(1-p)*10);o.phase='Sweeping · points to solid'}
+  else if(l<SW+HOLD){o.scanX=7;o.solid=1;o.phase='Solid model resolved'}
+  else if(l<SW+HOLD+FADE){o.scanX=7;o.solid=1-(l-SW-HOLD)/FADE;o.phase='Returning to scan points'}
+  else o.phase='Re-arming scan plane';
+  return o;
+}
+const ease=p=>1-Math.pow(1-p,2.2);
+const callouts=[...document.querySelectorAll('.callout')].map(el=>{const[a,b]=el.dataset.a.split(',').map(Number);const[dx,dy]=el.dataset.d.split(',').map(Number);
+  const lab=document.createElement('div');lab.className='lab '+el.dataset.al;while(el.firstChild&&el.firstChild.className!=='d'){lab.appendChild(el.firstChild)}el.appendChild(lab);
+  return{el,lab,x:a,y:b,dx,dy,ax:+el.dataset.x,on:false,z:0}});
+const lines=$('lines');callouts.forEach((c,i)=>{const ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('class','l'+(i+1));lines.appendChild(ln);c.ln=ln});
+
+function ui(t,s){
+  const sc=94.2*ease(s.prog);
+  $('score').textContent=sc.toFixed(1);
+  const e=ease(s.prog);
+  $('vA').textContent='~'+(99*e).toFixed(0)+'%';$('bA').style.width=(99*e)+'%';
+  $('vP').textContent='~'+(98*e).toFixed(0)+'%';$('bP').style.width=(98*e)+'%';
+  $('vR').textContent='~'+(95*e).toFixed(0)+'%';$('bR').style.width=(95*e)+'%';
+  $('phase').textContent=s.phase;$('pass').textContent=s.pass?String(s.pass).padStart(2,'0'):'—';
+  callouts.forEach(c=>{if(!c.on&&s.pass>=1&&s.scanX>c.ax+.1&&s.scanX<7){c.on=true;c.el.classList.add('on');c.ln.classList.add('on')}});
+}
+function placeCallouts(project){
+  callouts.forEach(c=>{const p=project(c);if(!p)return;
+    c.el.style.transform=`translate(${p.x}px,${p.y}px)`;
+    const lx=c.dx,ly=c.dy;c.lab.style.left=(c.el.dataset.al==='r'?lx-c.lab.offsetWidth:lx)+'px';c.lab.style.top=(ly<0?ly-c.lab.offsetHeight*.5:ly-4)+'px';
+    c.ln.setAttribute('x1',p.x);c.ln.setAttribute('y1',p.y);c.ln.setAttribute('x2',p.x+lx);c.ln.setAttribute('y2',p.y+(ly<0?ly+c.lab.offsetHeight*.5+6:ly-4));
+  });
+}
+
+/* ---------- fallback (no WebGL / CDN failure) ---------- */
+function runFallback(){
+  hero.classList.add('nogl');document.body.classList.add('nogl');
+  const NS='http://www.w3.org/2000/svg',svg=$('fsvg');
+  const d=sh=>[sh.outer,...sh.holes].map(r=>'M'+r.map(p=>p.join(' ')).join('L')+'Z').join('');
+  const path=SHAPES.map(d).join('');
+  svg.innerHTML=`<defs><clipPath id="cp"><rect id="cr" x="-5.6" y="-3" width="0" height="6"/></clipPath></defs>
+  <g transform="scale(1,-1)"><path d="${path}" fill-rule="evenodd" fill="none" stroke="#19e6d0" stroke-width=".02" stroke-dasharray=".05 .08" opacity=".7"/>
+  <path d="${path}" fill-rule="evenodd" fill="#c9cfc6" fill-opacity=".85" clip-path="url(#cp)"/>
+  <line id="sl" x1="-9" x2="-9" y1="-3" y2="3" stroke="#ff2fa0" stroke-width=".04"/></g>`;
+  const cr=svg.querySelector('#cr'),sl=svg.querySelector('#sl'),t0=performance.now();
+  const project=c=>{const r=svg.getBoundingClientRect(),h=hero.getBoundingClientRect(),s=Math.min(r.width/11.2,r.height/6);return{x:r.left-h.left+r.width/2+c.x*s,y:r.top-h.top+r.height/2-c.y*s}};
+  (function loop(){const t=(performance.now()-t0)/1000,s=tl(t);
+    const w=s.solid>0?clamp(s.scanX+5.6,0,11.2):0;cr.setAttribute('width',w);sl.setAttribute('x1',s.plane>0?s.scanX:-9);sl.setAttribute('x2',s.plane>0?s.scanX:-9);
+    svg.querySelector('path:nth-of-type(2)').style.opacity=s.solid;
+    ui(t,s);placeCallouts(project);requestAnimationFrame(loop)})();
+}
+
+/* ---------- Three.js ---------- */
+let THREE;
+try{THREE=await import('three')}catch(e){THREE=null}
+let renderer=null;
+if(THREE){try{const c=$('gl');renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,powerPreference:'high-performance'});if(!renderer.getContext())throw 0}catch(e){renderer=null}}
+if(!renderer){runFallback()}
+else{
+  const canvas=$('gl');
+  const dpr=Math.min(devicePixelRatio||1,2);renderer.setPixelRatio(dpr);renderer.setClearColor(0x050607,1);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,200);
+  const group=new THREE.Group();scene.add(group);
+
+  /* sample the skull into a point cloud */
+  const inPoly=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
+  const inShape=(sh,x,y)=>{let c=inPoly(sh.outer,x,y);for(const h of sh.holes)if(inPoly(h,x,y))c=!c;return c};
+  const pts=[];const R=Math.random;
+  for(const sh of SHAPES){
+    let n=sh===UPPER?6800:2600;
+    while(n>0){const x=-5.1+R()*10,y=-2.4+R()*4.8;if(!inShape(sh,x,y))continue;n--;
+      const w=hw(x),z=R()<.8?(R()<.5?-1:1)*w*(.985+R()*.02):(R()*2-1)*w;pts.push(x,y,z)}
+    for(const ring of[sh.outer,...sh.holes]){const m=ring.length;const cnt=Math.round(1700/ (sh===UPPER?1:2.2)/ (ring===sh.outer?1:3.2));
+      for(let i=0;i<cnt;i++){const k=Math.floor(R()*m),a=ring[k],b=ring[(k+1)%m],u=R();const x=a[0]+(b[0]-a[0])*u,y=a[1]+(b[1]-a[1])*u;pts.push(x,y,(R()*2-1)*hw(x))}}
+  }
+  for(const t of TEETH)for(let i=0;i<14;i++){const u=R();pts.push(t.x+(R()-.5)*.1*(1-u),t.y+t.dir*t.L*u,t.z+(R()-.5)*.1*(1-u))}
+  const N=pts.length/3,scatter=new Float32Array(N*3),rnd=new Float32Array(N);
+  for(let i=0;i<N;i++){const r=9+R()*10,th=R()*6.283,ph=Math.acos(2*R()-1);scatter[i*3]=Math.sin(ph)*Math.cos(th)*r*1.3;scatter[i*3+1]=Math.cos(ph)*r*.8;scatter[i*3+2]=Math.sin(ph)*Math.sin(th)*r;rnd[i]=R()}
+  const pg=new THREE.BufferGeometry();
+  pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pts),3));
+  pg.setAttribute('aScatter',new THREE.BufferAttribute(scatter,3));
+  pg.setAttribute('aRand',new THREE.BufferAttribute(rnd,1));
+  const U={uAssemble:{value:0},uScanX:{value:-7},uSolid:{value:0},uTime:{value:0},uScale:{value:600},uSize:{value:.052}};
+  const pm=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+   vertexShader:`attribute vec3 aScatter;attribute float aRand;uniform float uAssemble,uScanX,uSolid,uTime,uScale,uSize;varying float vA;varying float vB;varying float vBehind;
+   void main(){float e=clamp(uAssemble*1.5-aRand*.5,0.,1.);e=1.-pow(1.-e,3.);
+    vec3 p=mix(aScatter,position,e);
+    p+=(1.-e)*.3*vec3(sin(uTime*.8+aRand*40.),cos(uTime*.7+aRand*23.),sin(uTime*.6+aRand*11.));
+    p+=e*.01*vec3(sin(uTime*2.+aRand*90.),cos(uTime*2.3+aRand*70.),sin(uTime*1.7+aRand*50.));
+    float d=uScanX-p.x;float behind=step(0.,d);vBehind=behind;
+    vB=exp(-d*d*5.)*e;
+    vA=(.25+.75*e)*mix(.85,mix(.85,.16,uSolid),behind);
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+    float sz=uSize*(1.+2.2*vB)*mix(1.,mix(1.,.55,uSolid),behind)*(.7+.6*aRand);
+    gl_PointSize=max(1.,sz*uScale/-mv.z);}`,
+   fragmentShader:`varying float vA;varying float vB;varying float vBehind;
+   void main(){vec2 q=gl_PointCoord-.5;float r=length(q);if(r>.5)discard;float a=smoothstep(.5,.05,r);
+    vec3 teal=vec3(.1,.9,.82);vec3 col=mix(teal,vec3(1.,.18,.63),clamp(vB*1.3,0.,1.));col=mix(col,vec3(1.),vB*.35);
+    gl_FragColor=vec4(col,a*vA);}`});
+  const points=new THREE.Points(pg,pm);points.renderOrder=2;group.add(points);
+
+  /* solid form (revealed behind scan plane) */
+  const sm=new THREE.ShaderMaterial({uniforms:U,transparent:true,
+   vertexShader:`uniform float uScanX;varying vec3 vL;varying vec3 vN;varying vec3 vV;
+   void main(){vec4 lp=vec4(position,1.);vec3 n=normal;
+   #ifdef USE_INSTANCING
+    lp=instanceMatrix*lp;n=mat3(instanceMatrix)*n;
+   #endif
+    vL=lp.xyz;vN=normalize(normalMatrix*n);vec4 mv=modelViewMatrix*lp;vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform float uScanX,uSolid;varying vec3 vL;varying vec3 vN;varying vec3 vV;
+   void main(){if(vL.x>uScanX)discard;vec3 n=normalize(vN),v=normalize(vV);
+    float dif=max(dot(n,normalize(vec3(-.4,.7,.6))),0.)*.8+.12;
+    float rim=pow(1.-max(dot(n,v),0.),2.6);
+    vec3 col=vec3(.80,.82,.75)*dif*.55+vec3(.1,.9,.82)*rim*.75;
+    col+=vec3(.1,.9,.82)*smoothstep(.93,1.,sin(vL.y*14.+vL.x*3.))*.1;
+    float d=uScanX-vL.x;float cut=exp(-d*d*700.);col+=mix(vec3(1.,.18,.62),vec3(1.),cut)*cut*1.8;
+    gl_FragColor=vec4(col,uSolid);}`});
+  const sk=new THREE.Group();group.add(sk);
+  const BT=.3,DEPTH=1.6,ZM=DEPTH/2+BT;
+  for(const sh of SHAPES){
+    const shape=new THREE.Shape(sh.outer.map(p=>new THREE.Vector2(...p)));
+    for(const h of sh.holes)shape.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(...p)).reverse()));
+    const g=new THREE.ExtrudeGeometry(shape,{depth:DEPTH,bevelEnabled:true,bevelThickness:BT,bevelSize:.08,bevelOffset:0,bevelSegments:3,curveSegments:12});
+    g.translate(0,0,-DEPTH/2);const pa=g.attributes.position;
+    for(let i=0;i<pa.count;i++)pa.setZ(i,pa.getZ(i)/ZM*hw(pa.getX(i)));
+    g.computeVertexNormals();const m=new THREE.Mesh(g,sm);m.renderOrder=1;sk.add(m);
+  }
+  const cone=new THREE.ConeGeometry(.1,1,6);cone.translate(0,.5,0);
+  const im=new THREE.InstancedMesh(cone,sm,TEETH.length),o=new THREE.Object3D();
+  TEETH.forEach((t,i)=>{o.position.set(t.x,t.y,t.z);o.rotation.set(0,0,t.dir<0?Math.PI:0);o.scale.set(1,t.L,1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});
+  im.frustumCulled=false;im.renderOrder=1;sk.add(im);
+
+  /* scan plane */
+  const planeMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{uA:{value:0}},
+   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`uniform float uA;varying vec2 vUv;void main(){vec2 q=abs(vUv-.5)*2.;float ed=smoothstep(.92,1.,max(q.x,q.y));
+    float g=(smoothstep(.96,1.,sin(vUv.y*70.))+smoothstep(.96,1.,sin(vUv.x*36.)))*.12;
+    vec3 c=mix(vec3(.1,.9,.82),vec3(1.,.18,.63),ed);gl_FragColor=vec4(c,(.07+ed*.8+g)*uA);}`});
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(4.8,6.4).rotateY(Math.PI/2),planeMat);plane.renderOrder=3;plane.visible=false;group.add(plane);
+
+  /* ambient dust */
+  const dn=300,dp=new Float32Array(dn*3);for(let i=0;i<dn*3;i++)dp[i]=(R()-.5)*(i%3===1?14:30);
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+  const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:0x19e6d0,size:.03,transparent:true,opacity:.25,depthWrite:false}));scene.add(dust);
+
+  /* layout */
+  let aspect=1,wide=true,tanH=Math.tan(17.5*Math.PI/180);
+  function resize(){const w=hero.clientWidth,h=hero.clientHeight;renderer.setSize(w,h,false);aspect=w/h;camera.aspect=aspect;
+    wide=aspect>1.05;const d=wide?10.8/(.55*aspect*2*tanH):10.8/(.94*aspect*2*tanH);camera.position.set(0,0,d);camera.updateProjectionMatrix();
+    const vw=2*tanH*d*aspect,vh=2*tanH*d;group.position.set(wide?.14*vw:0,wide?.1*vh:.16*vh,0);
+    U.uScale.value=h*dpr/(2*tanH)}
+  addEventListener('resize',resize);resize();
+
+  /* interaction */
+  const mouse={x:0,y:0},drag={on:false,x:0,vx:0,rot:0,rotX:0};
+  hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();mouse.x=(e.clientX-r.left)/r.width*2-1;mouse.y=(e.clientY-r.top)/r.height*2-1;
+    if(drag.on){drag.rot+=(e.clientX-drag.x)*.006;drag.rotX=clamp(drag.rotX+(e.clientY-drag.y)*.004,-.5,.5);drag.x=e.clientX;drag.y=e.clientY}});
+  canvas.addEventListener('pointerdown',e=>{drag.on=true;drag.x=e.clientX;drag.y=e.clientY;canvas.setPointerCapture(e.pointerId)});
+  addEventListener('pointerup',()=>{drag.on=false});
+
+  let visible=true;new IntersectionObserver(en=>visible=en[0].isIntersecting).observe(hero);
+  const v3=new THREE.Vector3(),t0=performance.now();let cy=0,cx=0;
+  const project=c=>{
+    v3.set(c.x,c.y,hw(c.x)*.9);group.localToWorld(v3);v3.project(camera);
+    return{x:(v3.x*.5+.5)*hero.clientWidth,y:(-v3.y*.5+.5)*hero.clientHeight}};
+  function frame(){requestAnimationFrame(frame);if(!visible)return;
+    const t=(performance.now()-t0)/1000,s=tl(t);
+    U.uTime.value=t;U.uAssemble.value=s.assemble;U.uScanX.value=s.scanX;U.uSolid.value=s.solid;
+    plane.visible=s.plane>.001;plane.position.x=s.scanX;planeMat.uniforms.uA.value=s.plane;
+    if(!drag.on)drag.rot*=.96;drag.rotX*=drag.on?1:.96;
+    const ty=.38+mouse.x*.22+Math.sin(t*.3)*.05+drag.rot,tx=mouse.y*.1+drag.rotX;
+    cy+=(ty-cy)*.06;cx+=(tx-cx)*.06;group.rotation.y=cy;group.rotation.x=cx;
+    dust.rotation.y=t*.01;
+    renderer.render(scene,camera);ui(t,s);placeCallouts(project)}
+  frame();
+}
+
+/* ---------- small 3D detail moments ---------- */
+async function mini(id,build){
+  if(!THREE)return;const cv=$(id);let r;
+  try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});if(!r.getContext())throw 0}catch(e){return}
+  r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,50);cam.position.set(0,0,9);
+  const g=new THREE.Group();sc.add(g);build(g);
+  let vis=false,drag=false,lx=0,vy=0.004,vx=0;
+  new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(cv);
+  const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
+  cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(drag){vy=(e.clientX-lx)*.01;lx=e.clientX}});
+  addEventListener('pointerup',()=>drag=false);
+  (function loop(){requestAnimationFrame(loop);if(!vis)return;g.rotation.y+=vy;if(!drag)vy+=(.004-vy)*.03;r.render(sc,cam)})();
+}
+mini('ammo',g=>{
+  const N=170,SEG=18,pos=[],lp=[],a=.1,b=.2;
+  const ring=i=>{const th=i/N*4.6*Math.PI,rr=a*Math.exp(b*th),rho=.3*rr,out=[];
+    for(let s=0;s<SEG;s++){const ph=s/SEG*Math.PI*2,rad=rho*Math.cos(ph),z=rho*Math.sin(ph)*1.2;
+      out.push([(rr+rad)*Math.cos(th),(rr+rad)*Math.sin(th),z])}return out};
+  let prev=ring(0);
+  for(let i=1;i<=N;i++){const cur=ring(i);for(let s=0;s<SEG;s++){const n=(s+1)%SEG;
+      lp.push(...prev[s],...cur[s]);if(i%4===0)lp.push(...cur[s],...cur[n])}
+    cur.forEach(p=>pos.push(...p));prev=cur}
+  const ls=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lp,3)),new THREE.LineBasicMaterial({color:0x19e6d0,transparent:true,opacity:.35}));
+  const ps=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pos,3)),new THREE.PointsMaterial({color:0xff2fa0,size:.035,transparent:true,opacity:.8}));
+  const w=new THREE.Group();w.add(ls,ps);w.scale.setScalar(1.05);w.position.set(-.6,-.5,0);w.rotation.x=.55;g.add(w);
+});
+mini('vert',g=>{
+  const mat=new THREE.MeshBasicMaterial({color:0x19e6d0,wireframe:true,transparent:true,opacity:.55});
+  const mag=new THREE.MeshBasicMaterial({color:0xff2fa0,wireframe:true,transparent:true,opacity:.6});
+  const w=new THREE.Group();
+  for(let i=0;i<7;i++){const k=i/6,R0=1.1-k*.4,x=(i-3)*.95,y=Math.sin(k*Math.PI)*.5-.3;
+    const v=new THREE.Group();v.position.set(x,y,0);v.rotation.z=(k-.5)*-.3;
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(R0*.55,R0*.55,.55,14,1,true),mat);body.rotation.z=Math.PI/2;
+    const arch=new THREE.Mesh(new THREE.TorusGeometry(R0*.62,.07,6,18,Math.PI),mat);arch.rotation.y=Math.PI/2;arch.position.y=.0;
+    const spine=new THREE.Mesh(new THREE.ConeGeometry(.09,R0*1.3,5),mag);spine.position.y=R0*1.1;
+    v.add(body,arch,spine);w.add(v)}
+  w.rotation.set(.35,0,.1);w.scale.setScalar(1.15);g.add(w);cam_fit(g)});
+function cam_fit(){}
+</script>
+</body>
+</html>

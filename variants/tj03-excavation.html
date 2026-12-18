@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — TJ-03 Excavation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0907;--ink:#efe4d2;--mute:#a8987f;--amber:#ff9d3c;--ochre:#c98b4a;--rust:#8e4a2a;--line:rgba(239,228,210,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--ink);font-family:'Archivo',system-ui,sans-serif;font-weight:400;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+/* designed fallback: CSS strata that also tints under the canvas */
+#fallback{position:fixed;inset:0;z-index:0;background:
+ linear-gradient(180deg,#2a1d12 0%,#3a2716 14%,#7a5a36 14.4%,#8d6a40 30%,#b08756 30.4%,#c29a66 44%,#4a443d 44.4%,#37332e 60%,#2a2724 60.4%,#1e1c1a 76%,#3b2a1b 76.4%,#120d09 100%);
+ background-size:100% 100%}
+#fallback::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 20%,rgba(11,9,7,.85) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px)}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block}
+body.gl-ok #fallback{opacity:0}
+#fallback{transition:opacity 1s}
+.vig{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(5,4,3,.75) 100%)}
+header{background:linear-gradient(rgba(11,9,7,.9),transparent);position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2em}
+.logo i{width:22px;height:22px;border:2px solid var(--amber);border-radius:50% 50% 50% 0;display:block;position:relative}
+.logo i::after{content:"";position:absolute;inset:4px;border:2px solid var(--amber);border-radius:50%;border-right-color:transparent}
+.cta{color:#150d05;background:var(--amber);padding:11px 18px;text-decoration:none;font-weight:800;transition:transform .2s,background .2s}
+.cta:hover{background:#ffc078;transform:translateY(-2px)}
+.cta:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* depth gauge */
+#gauge{position:fixed;right:3vw;top:50%;transform:translateY(-50%);z-index:20;height:56vh;width:56px;display:flex;justify-content:flex-end}
+#gauge .rail{position:relative;width:2px;background:var(--line);height:100%}
+#gauge .fill{position:absolute;top:0;left:0;width:2px;background:var(--amber);height:0;box-shadow:0 0 12px var(--amber)}
+#gauge .tick{position:absolute;right:10px;font-size:9px;letter-spacing:.12em;color:var(--mute);white-space:nowrap;transform:translateY(-50%);text-transform:uppercase;font-weight:600}
+#gauge .tick::after{content:"";position:absolute;right:-10px;top:50%;width:8px;height:1px;background:var(--mute)}
+#gauge .tick.on{color:var(--amber)}
+#read{position:fixed;left:4vw;bottom:26px;text-shadow:0 2px 14px #000;z-index:20;font-variant-numeric:tabular-nums}
+#read b{display:flex;align-items:baseline;gap:2px;font-size:clamp(34px,5vw,64px);font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:1}
+#read span{font-size:11px;letter-spacing:.2em;color:var(--mute);text-transform:uppercase;font-weight:600}
+#read em{font-style:normal;color:var(--amber)}
+main{position:relative;z-index:10}
+section{min-height:120vh;padding:16vh 4vw 12vh;display:flex;flex-direction:column;justify-content:center}
+section.hero{min-height:110vh;justify-content:flex-end;padding-bottom:22vh}
+.marker{display:flex;align-items:center;gap:14px;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:22px}
+.marker::before{content:"";width:60px;height:1px;background:var(--amber)}
+.marker::after{content:"";width:8px;height:8px;border:1px solid var(--amber);transform:rotate(45deg)}
+h1{font-size:clamp(52px,11vw,170px);font-weight:900;font-stretch:75%;line-height:.86;letter-spacing:-.03em;text-transform:uppercase;max-width:12ch;text-shadow:0 4px 40px rgba(0,0,0,.7)}
+h1 span{color:var(--amber)}
+h2{font-size:clamp(38px,6.5vw,96px);font-weight:850;font-stretch:78%;line-height:.92;letter-spacing:-.02em;text-transform:uppercase;max-width:14ch;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.lede{max-width:46ch;margin-top:26px;font-size:clamp(16px,1.5vw,20px);line-height:1.5;color:#dccdb5;text-shadow:0 2px 16px rgba(0,0,0,.9)}
+.btns{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.ghost{color:var(--ink);border:1px solid var(--line);padding:11px 18px;text-decoration:none;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:rgba(11,9,7,.5);transition:border-color .2s}
+.ghost:hover{border-color:var(--amber)}
+.panelrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:40px;max-width:900px;background:var(--line);border:1px solid var(--line)}
+.stat{background:rgba(11,9,7,.78);backdrop-filter:blur(6px);padding:26px 22px}
+.stat b{display:block;font-size:clamp(38px,5vw,68px);font-weight:850;font-stretch:80%;line-height:1;color:var(--ink)}
+.stat b small{font-size:.4em;color:var(--amber);margin-left:4px;font-weight:700}
+.stat h3{font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin:12px 0 6px;color:var(--amber)}
+.stat p{font-size:13px;line-height:1.45;color:var(--mute)}
+.steps{list-style:none;margin-top:36px;max-width:620px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;gap:6px 14px;padding:16px 0;border-top:1px solid var(--line);background:linear-gradient(90deg,rgba(11,9,7,.72),transparent)}
+.steps li::before{content:"0" counter(s);font-weight:800;color:var(--amber);font-size:14px;grid-row:span 2;padding-top:3px}
+.steps b{font-size:18px;text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+.steps p{font-size:14px;line-height:1.45;color:var(--mute)}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px;max-width:640px}
+.who span{border:1px solid var(--line);background:rgba(11,9,7,.65);padding:10px 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.score{margin-top:30px;width:min(480px,100%);background:rgba(11,9,7,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,157,60,.45);box-shadow:0 0 60px rgba(255,157,60,.18),inset 0 0 0 1px rgba(255,157,60,.08);padding:28px}
+.score header{background:none;position:static;padding:0 0 20px;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);font-size:11px;color:var(--mute)}
+.score header strong{color:var(--amber)}
+.bar{margin-top:20px}
+.bar div.l{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:8px}
+.bar div.l b{font-size:22px;font-weight:850;letter-spacing:0;color:var(--amber)}
+.bar div.t{height:6px;background:rgba(239,228,210,.1);overflow:hidden}
+.bar div.t i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rust),var(--amber));transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.score.in .bar div.t i{width:var(--w)}
+.score small{display:block;margin-top:20px;font-size:11px;color:var(--mute);line-height:1.5}
+.right{align-items:flex-start}
+footer{position:relative;z-index:10;padding:40px 4vw 90px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.rv{opacity:0;transform:translateY(30px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.note{font-size:11px;color:var(--mute);margin-top:14px;letter-spacing:.06em}
+#hint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);transition:opacity .5s;text-align:center}
+#hint::after{content:"";display:block;margin:8px auto 0;width:1px;height:28px;background:linear-gradient(var(--amber),transparent);animation:dr 1.6s infinite}
+@keyframes dr{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:760px){#gauge{display:none}.panelrow{grid-template-columns:1fr}section{padding-top:14vh}#read b{font-size:32px}header .cta{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.rv{transition:none;opacity:1;transform:none}#hint::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="fallback" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="vig"></div>
+
+<header>
+  <div class="logo"><i></i>PaleonLabs</div>
+  <a class="cta" href="https://paleonlabs.com">Submit specimen</a>
+</header>
+
+<aside id="gauge" aria-hidden="true"><div class="rail"><div class="fill" id="gfill"></div>
+  <span class="tick" style="top:2%" data-p="0.02">Surface</span>
+  <span class="tick" style="top:24%" data-p="0.24">Sandstone</span>
+  <span class="tick" style="top:50%" data-p="0.5">Shale</span>
+  <span class="tick" style="top:76%" data-p="0.76">Bone bed</span>
+  <span class="tick" style="top:98%" data-p="0.98">Specimen</span>
+</div></aside>
+
+<div id="read" aria-live="off"><b><span id="depth">0.0</span><em>m</em></b><span id="strat">Surface · topsoil</span></div>
+<div id="hint">Scroll to dig</div>
+
+<main>
+  <section class="hero" id="s0">
+    <div class="marker">-0.4m · Surface</div>
+    <h1>Dig past <span>the claim.</span></h1>
+    <p class="lede">PaleonLabs authenticates and dates fossils with synchrotron X-ray tomography, an AI authenticity engine and geological context mapping — then certifies the result with a digital signature.</p>
+    <div class="btns"><a class="cta" href="https://paleonlabs.com" style="padding:14px 22px">Authenticate a specimen</a><a class="ghost" href="#s2">Read the method</a></div>
+  </section>
+
+  <section id="s1">
+    <div class="marker rv">-1.1m · Topsoil → Sandstone</div>
+    <h2 class="rv">Three numbers. No hedging.</h2>
+    <div class="panelrow rv">
+      <div class="stat"><b>99.8<small>%</small></b><h3>Accuracy</h3><p>Measured accuracy of PaleonLabs authentication and dating.</p></div>
+      <div class="stat"><b>0.04<small>μm</small></b><h3>Tomography resolution</h3><p>Synchrotron CT reads internal structure at 0.04 micrometres.</p></div>
+      <div class="stat"><b>68M<small>yrs</small></b><h3>Dating precision</h3><p>Deep-time dating, reported with its precision. Illustrative specimen age, shown for scale.</p></div>
+    </div>
+  </section>
+
+  <section id="s2" class="right">
+    <div class="marker rv">-2.1m · Sandstone</div>
+    <h2 class="rv">Five strata of proof.</h2>
+    <ol class="steps rv">
+      <li><b>X-ray tomography</b><p>Synchrotron CT scans the specimen at 0.04μm, exposing internal structure the surface hides.</p></li>
+      <li><b>AI authenticity engine</b><p>Reads the scan and evaluates whether the specimen is what it is claimed to be.</p></li>
+      <li><b>Geological context</b><p>Maps the specimen to its formation, so the rock supports the story of the bone.</p></li>
+      <li><b>Carbon dating</b><p>Dating with stated precision, combined with context into one age assessment.</p></li>
+      <li><b>Certification</b><p>A PDF report digitally signed by the Chief Stratigrapher, plus a live dashboard.</p></li>
+    </ol>
+  </section>
+
+  <section id="s3">
+    <div class="marker rv">-3.4m · Shale</div>
+    <h2 class="rv">Signed. Archived. Defensible.</h2>
+    <p class="lede rv">Every record ships with a digital signature from the Chief Stratigrapher, a downloadable PDF report, a specimen dashboard with scan, score and context, and a geological context map.</p>
+    <div class="who rv"><span>Collectors</span><span>Auction houses</span><span>Museums</span><span>Paleontologists</span></div>
+  </section>
+
+  <section id="s4" class="right" style="min-height:100vh">
+    <div class="marker rv">-3.8M Years ago · Bone bed</div>
+    <h2 class="rv">Something is<br>down here.</h2>
+    <p class="lede rv">Keep going. The record is at the bottom.</p>
+  </section>
+
+  <section id="s5" style="min-height:140vh;justify-content:center">
+    <div class="marker rv">-5.2m · Specimen revealed</div>
+    <h2 class="rv">The PaleonScore.</h2>
+    <p class="lede rv">One composite grade built from three qualities. Every certified specimen carries its PaleonScore.</p>
+    <div class="score" id="score">
+      <header><strong>PaleonScore</strong><span>Sample certificate</span></header>
+      <div class="bar"><div class="l"><span>Authenticity</span><b>~99%</b></div><div class="t"><i style="--w:99%"></i></div></div>
+      <div class="bar"><div class="l"><span>Preservation</span><b>~98%</b></div><div class="t"><i style="--w:98%"></i></div></div>
+      <div class="bar"><div class="l"><span>Rarity</span><b>~95%</b></div><div class="t"><i style="--w:95%"></i></div></div>
+      <small>Bars show reference values. Chief Stratigrapher · digital signature.</small>
+    </div>
+    <div class="btns"><a class="cta" href="https://paleonlabs.com" style="padding:14px 22px">Send us the specimen</a></div>
+    <p class="note">The Science of History, The Tech of Tomorrow.</p>
+  </section>
+</main>
+<footer><span>© PaleonLabs</span><span>Unearthing the Incomputable.</span></footer>
+
+<script type="module">
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEPTH_M=5.4;            // illustrative metres at p=1
+const strata=[[0,'Surface · topsoil'],[.17,'Sandstone'],[.42,'Shale'],[.68,'Bone bed'],[.92,'Specimen horizon']];
+
+// ---------- DOM scroll state (works even if WebGL fails) ----------
+let target=0,prog=0;
+function readScroll(){const h=document.documentElement.scrollHeight-innerHeight;target=h>0?Math.min(1,Math.max(0,scrollY/h)):0}
+addEventListener('scroll',readScroll,{passive:true});addEventListener('resize',readScroll);readScroll();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.id==='score')e.target.classList.add('in')}}),{threshold:.2});
+document.querySelectorAll('.rv,#score').forEach(el=>io.observe(el));
+const ticks=[...document.querySelectorAll('.tick')];
+function hud(p){
+  $('#depth').textContent='-'+(p*DEPTH_M).toFixed(1);
+  let s=strata[0][1];for(const[a,n]of strata)if(p>=a)s=n;$('#strat').textContent=s;
+  $('#gfill').style.height=(p*100)+'%';
+  ticks.forEach(t=>t.classList.toggle('on',p>=+t.dataset.p-.01));
+  $('#hint').style.opacity=p>.02?0:1;
+}
+
+// ---------- WebGL ----------
+function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+let THREE;
+async function boot(){
+  if(!hasGL())throw new Error('no webgl');
+  THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const renderer=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,alpha:false,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth,innerHeight,false);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x0b0907);
+  scene.fog=new THREE.FogExp2(0x0b0907,.052);
+  const cam=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,120);
+
+  // procedural sediment textures
+  function rnd(seed){let s=seed;return()=>((s=Math.imul(s^s>>>15,s|1),s^=s+Math.imul(s^s>>>7,s|61),((s^s>>>14)>>>0)/4294967296))}
+  function sedTex(base,grain,opt={}){
+    const W=512,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),r=rnd(opt.seed||7);
+    g.fillStyle=base;g.fillRect(0,0,W,H);
+    const im=g.getImageData(0,0,W,H),d=im.data;
+    for(let i=0;i<d.length;i+=4){const n=(r()-.5)*grain;d[i]+=n;d[i+1]+=n*.9;d[i+2]+=n*.8}
+    g.putImageData(im,0,0);
+    for(let i=0;i<(opt.bands||0);i++){g.fillStyle=`rgba(${opt.bc||'0,0,0'},${.04+r()*.1})`;g.fillRect(0,r()*H,W,1+r()*(opt.bh||6))}
+    for(let i=0;i<(opt.peb||0);i++){const x=r()*W,y=r()*H,rad=1+r()*(opt.pr||5);g.fillStyle=`rgba(${opt.pc||'30,24,18'},${.25+r()*.4})`;g.beginPath();g.ellipse(x,y,rad*1.5,rad,r()*3,0,7);g.fill()}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+  const zones=[
+    {name:'dirt',  col:'#4a2f1b',grain:60,rough:1,  opt:{seed:3,peb:90,pr:4,bands:6},  y0:0},
+    {name:'sand',  col:'#b58a55',grain:42,rough:.95,opt:{seed:11,bands:34,bh:3,bc:'120,80,40'},y0:-13},
+    {name:'shale', col:'#4b4741',grain:26,rough:.6, opt:{seed:19,bands:60,bh:2,bc:'0,0,0'},y0:-26},
+    {name:'bone',  col:'#3a2417',grain:50,rough:.85,opt:{seed:29,peb:60,pc:'214,196,160',pr:3,bands:12,bc:'255,150,60'},y0:-39}
+  ];
+  const slabs=[];
+  const SLABS_PER=4,GAP=3.2;
+  zones.forEach((z,zi)=>{
+    const tex=sedTex(z.col,z.grain,z.opt);
+    for(let k=0;k<SLABS_PER;k++){
+      const th=2.3+((k*7+zi*3)%4)*.18, y=z.y0-k*GAP-1.0;
+      const tone=new THREE.Color(z.col).offsetHSL((k-1.5)*.004,0,(k-1.5)*.025);
+      const m=new THREE.MeshStandardMaterial({map:tex,color:tone.multiplyScalar(1.8),roughness:z.rough,metalness:zi===2?.18:0,transparent:true});
+      const t2=tex.clone();t2.repeat.set(6,2);t2.needsUpdate=true;m.map=t2;
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(40,th,10),m);
+      mesh.position.set(0,y,-6);
+      scene.add(mesh);
+      slabs.push({mesh,y,dir:k%2?1:-1,m,zi});
+    }
+  });
+  // cross-section back wall: banded gradient read from shared stratum list
+  {
+    const c=document.createElement('canvas');c.width=64;c.height=1024;const g=c.getContext('2d');const r=rnd(99);
+    const cols=['#3b2514','#4a2f1b','#6b4a2b','#b58a55','#c49a62','#9c7545','#57524a','#46423c','#37332e','#2d2a26','#3a2417','#2a170d','#150e09'];
+    let y=0,i=0;while(y<1024){const h=22+r()*70;g.fillStyle=cols[Math.min(cols.length-1,Math.floor(y/1024*cols.length+r()*.9))];g.fillRect(0,y,64,h);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,y,64,1.5);y+=h;i++}
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+    const wall=new THREE.Mesh(new THREE.PlaneGeometry(80,64),new THREE.MeshStandardMaterial({map:t,roughness:1}));
+    wall.position.set(0,-28,-14.5);scene.add(wall);
+  }
+  // lights
+  scene.add(new THREE.HemisphereLight(0xffd9a8,0x2a1a10,1.1));
+  const key=new THREE.DirectionalLight(0xffc88a,1.4);key.position.set(-6,6,10);scene.add(key);
+  const lamp=new THREE.PointLight(0xffa24a,90,24,1.4);scene.add(lamp);   // follows camera: a miner's lamp
+  const fossilLight=new THREE.PointLight(0xff8a2a,0,22,1.4);fossilLight.position.set(3.4,-48.3,3);scene.add(fossilLight);
+
+  // fossil: ribbed ammonite
+  const FY=-48.5, FX=3.4;
+  const fossil=new THREE.Group();fossil.position.set(FX,FY,0);scene.add(fossil);
+  const ribGeo=new THREE.SphereGeometry(1,16,12);
+  const fm=new THREE.MeshStandardMaterial({color:0xcfa066,emissive:0xff7a1a,emissiveIntensity:0,roughness:.45,metalness:.1});
+  const N=170,amm=new THREE.InstancedMesh(ribGeo,fm,N);
+  const dum=new THREE.Object3D(),T=5.2*Math.PI;
+  for(let i=0;i<N;i++){
+    const t=i/(N-1),a=t*T+.4,r=.18*Math.exp(.19*a);
+    const x=r*Math.cos(a),y=r*Math.sin(a);
+    const tx=Math.exp(.19*a)*(.19*Math.cos(a)-Math.sin(a)),ty=Math.exp(.19*a)*(.19*Math.sin(a)+Math.cos(a));
+    const ang=Math.atan2(ty,tx),w=.05+r*.33;
+    dum.position.set(x,y,0);dum.rotation.set(0,0,ang);
+    dum.scale.set(w*.55*(1+(i%2)*.0),w*1.0,w*.8);   // ribs: flattened across the tangent
+    dum.scale.x=w*.5+.012; dum.updateMatrix();amm.setMatrixAt(i,dum.matrix);
+  }
+  amm.instanceMatrix.needsUpdate=true;fossil.add(amm);
+  // ground contour ring glow
+  const halo=new THREE.Mesh(new THREE.RingGeometry(3.3,3.38,96),new THREE.MeshBasicMaterial({color:0xff9d3c,transparent:true,opacity:0,fog:false}));
+  halo.position.z=-.4;fossil.add(halo);
+  fossil.scale.setScalar(.42);fossil.rotation.set(.05,-.35,.1);
+
+  // bone cluster in the bone bed (dim, emissive on reveal)
+  const bones=new THREE.Group();scene.add(bones);
+  const bm=new THREE.MeshStandardMaterial({color:0xd8c3a0,roughness:.6,emissive:0x8a3d10,emissiveIntensity:.15});
+  const br=rnd(5);
+  for(let i=0;i<9;i++){
+    const len=1.2+br()*1.6,m=new THREE.Mesh(new THREE.CapsuleGeometry(.12+br()*.07,len,6,12),bm);
+    m.position.set(-8+br()*16,-40-br()*7,-6+br()*5);m.rotation.set(br()*3,br()*3,br()*3);
+    for(const e of[-1,1]){const k=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),bm);k.position.set(0,e*(len/2+.12),0);m.add(k)}
+    bones.add(m);
+  }
+
+  // dust motes
+  const PN=700,pp=new Float32Array(PN*3),pr=rnd(41);
+  for(let i=0;i<PN;i++){pp[i*3]=(pr()-.5)*24;pp[i*3+1]=-pr()*54;pp[i*3+2]=-8+pr()*18}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  const dust=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffc88a,size:.045,transparent:true,opacity:.55,depthWrite:false}));
+  scene.add(dust);
+
+  // pointer parallax
+  let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+  addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();layout()});
+  function layout(){cam.position.z=innerWidth<760?9:7}
+  layout();
+
+  document.body.classList.add('gl-ok');
+  const ease=t=>t*t*(3-2*t),clock=new THREE.Clock(),FYtop=-FY;
+  const TOTAL=46.2; // camera travel (world units)
+  function frame(){
+    const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;
+    prog+=(target-prog)*(reduce?1:1-Math.pow(.0002,dt));
+    const p=prog,cy=-p*TOTAL+1.5;
+    const arrive=ease(Math.min(1,Math.max(0,(p-.86)/.14)));
+    // camera looks down-forward, levels out and swings to the fossil at the end
+    const look=new THREE.Vector3(arrive*(FX-2.6)+mx*.6, cy-2.6*(1-arrive)+arrive*(FY-cy+.2)-my*.5, 0);
+    cam.position.set(arrive*-.8+mx*.7,cy-my*.4,cam.position.z);
+    cam.lookAt(look);
+    lamp.position.set(cam.position.x-1,cam.position.y+1.2,cam.position.z-1.5);
+    // peel layers as camera passes
+    for(const s of slabs){
+      const k=Math.min(1,Math.max(0,(s.y-cy+.8)/5.5)); // 0 ahead → 1 passed
+      const e=ease(k);
+      s.mesh.position.x=s.dir*e*26;
+      s.mesh.rotation.z=s.dir*e*.12;
+      s.mesh.position.y=s.y+e*1.2;
+      s.m.opacity=1-Math.pow(e,.8);
+      s.mesh.visible=s.m.opacity>.01;
+    }
+    // reveal
+    fm.emissiveIntensity=arrive*(1.1+.25*Math.sin(time*2));
+    fossilLight.intensity=arrive*70;
+    halo.material.opacity=arrive*.45;halo.scale.setScalar(1+.04*Math.sin(time*1.5));
+    fossil.rotation.y=-.35+Math.sin(time*.4)*.18+mx*.25;fossil.rotation.x=.05-my*.12;
+    bm.emissiveIntensity=.15+arrive*.9;
+    dust.position.y=Math.sin(time*.2)*.3;dust.rotation.y=time*.01;
+    scene.fog.density=.052-arrive*.02;
+    hud(p);
+    renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+boot().catch(err=>{
+  console.warn('WebGL scene unavailable, using CSS strata fallback:',err.message);
+  // fallback: parallax the CSS strata with scroll
+  const fb=$('#fallback');
+  (function loop(){prog+=(target-prog)*.12;fb.style.backgroundPosition='50% '+(prog*-40)+'%';fb.style.backgroundSize='100% '+(100+prog*0)+'%';hud(prog);requestAnimationFrame(loop)})();
+});
+</script>
+</body>
+</html>

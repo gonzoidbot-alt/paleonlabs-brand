@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaleonLabs — Archival Folio &amp; Forensic Fossil Authentication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F4EE;--paper-warm:#EFEAE0;--paper-card:#FAF8F3;
+  --ink:#1B1917;--ink-body:#3A3630;--ink-muted:#6E675C;
+  --rule:rgba(27,25,23,0.17);--rule-strong:rgba(27,25,23,0.42);--rule-double:rgba(27,25,23,0.72);
+  --sienna:#8C4A27;--brass:#7B6339;--verdigris:#2E5A4E;
+  --display:'Playfair Display',Georgia,serif;
+  --folio:'Cormorant Garamond',Garamond,Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;--max-w:1380px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--paper);color:var(--ink);font-family:var(--folio);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background-color:var(--paper);background-image:radial-gradient(rgba(27,25,23,0.035) 1px,transparent 0),linear-gradient(180deg,rgba(239,234,224,0.4) 0%,rgba(247,244,238,0) 320px);background-size:24px 24px,100% 100%;line-height:1.6;overflow-x:hidden}
+.folio-shell{max-width:var(--max-w);margin:0 auto;padding:0 36px}
+.running-head{border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:0.68rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-muted);padding:10px 0}
+.running-head-inner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.site-header{position:sticky;top:0;z-index:40;background:rgba(247,244,238,0.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:3px double var(--rule-strong)}
+.nav-bar{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{text-decoration:none;color:var(--ink);display:flex;align-items:baseline;gap:14px}
+.brand-title{font-family:var(--display);font-size:1.45rem;font-weight:500;letter-spacing:0.08em;text-transform:uppercase}
+.brand-sub{font-family:var(--folio);font-style:italic;font-size:1.02rem;color:var(--ink-muted);padding-left:14px;border-left:1px solid var(--rule-strong);display:none}
+@media (min-width:1040px){.brand-sub{display:inline-block}}
+.nav-menu{display:flex;list-style:none;gap:32px}
+.nav-menu a{text-decoration:none;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-body);padding:6px 0;border-bottom:1px solid transparent;transition:all 0.2s ease}
+.nav-menu a:hover,.nav-menu a:focus-visible{color:var(--sienna);border-bottom-color:var(--sienna);outline:none}
+.btn-folio{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:all 0.22s ease;border:1px solid var(--ink)}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-ink:hover,.btn-ink:focus-visible{background:var(--sienna);border-color:var(--sienna);outline:none}
+.btn-parchment{background:transparent;color:var(--ink);border-color:var(--rule-strong)}
+.btn-parchment:hover,.btn-parchment:focus-visible{border-color:var(--ink);background:var(--paper-warm);outline:none}
+
+.atlas-hero{padding:32px 0 64px;border-bottom:3px double var(--rule-strong)}
+.folio-rubric-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:28px;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:0.7rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-muted)}
+.unit-preserve{text-transform:none}
+.folio-rubric-bar strong{color:var(--sienna);font-weight:500}
+.atlas-spread{display:grid;grid-template-columns:0.94fr 1.06fr;gap:52px;align-items:start}
+.editorial-col{padding-right:12px}
+.plate-eyebrow{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--sienna);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.plate-eyebrow::before{content:'§';font-family:var(--display);font-size:1rem}
+.hero-heading{font-family:var(--display);font-weight:400;font-size:clamp(2.5rem,4.1vw,4.05rem);line-height:1.05;letter-spacing:-0.015em;color:var(--ink);margin-bottom:18px}
+.hero-heading em{font-family:var(--folio);font-style:italic;font-weight:500;color:var(--sienna);font-size:1.08em}
+.hero-deck{font-family:var(--folio);font-size:1.24rem;line-height:1.56;color:var(--ink-body);margin-bottom:24px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:28px}
+.medallion-card{border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);padding:20px 0;display:grid;grid-template-columns:156px 1fr;gap:22px;align-items:center}
+.medallion-svg-wrap{width:156px;height:156px;position:relative}
+.medallion-svg{width:100%;height:100%;display:block}
+
+  .medallion-notes h3 {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 6px;
+  }
+
+  .medallion-notes h4 {
+    font-family: var(--display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  .medallion-notes p {
+    font-size: 1.06rem;
+    color: var(--ink-body);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .medallion-submetrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .medallion-submetrics strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* RIGHT: NUMBERED ENGRAVED SPECIMEN PLATE */
+  .numbered-plate {
+    background: var(--paper-card);
+    border: 1px solid var(--rule-strong);
+    padding: 10px;
+    box-shadow: 0 18px 44px rgba(27, 25, 23, 0.05);
+  }
+
+  .plate-inner-border {
+    border: 1px solid var(--rule);
+    padding: 24px 26px 20px;
+    position: relative;
+    background:
+      linear-gradient(90deg, var(--ink) 12px, transparent 12px) 8px 8px / 12px 1px no-repeat,
+      linear-gradient(180deg, var(--ink) 12px, transparent 12px) 8px 8px / 1px 12px no-repeat,
+      linear-gradient(270deg, var(--ink) 12px, transparent 12px) calc(100% - 8px) 8px / 12px 1px no-repeat,
+      linear-gradient(180deg, var(--ink) 12px, transparent 12px) calc(100% - 8px) 8px / 1px 12px no-repeat,
+      linear-gradient(90deg, var(--ink) 12px, transparent 12px) 8px calc(100% - 8px) / 12px 1px no-repeat,
+      linear-gradient(0deg, var(--ink) 12px, transparent 12px) 8px calc(100% - 8px) / 1px 12px no-repeat,
+      linear-gradient(270deg, var(--ink) 12px, transparent 12px) calc(100% - 8px) calc(100% - 8px) / 12px 1px no-repeat,
+      linear-gradient(0deg, var(--ink) 12px, transparent 12px) calc(100% - 8px) calc(100% - 8px) / 1px 12px no-repeat;
+  }
+
+  .plate-top-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .plate-top-caption strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .engraving-canvas {
+    padding: 12px 0;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(140, 74, 39, 0.04) 0%, transparent 70%);
+  }
+
+  .engraving-svg {
+    width: 100%;
+    max-width: 495px;
+    max-height: 315px;
+    height: auto;
+  }
+
+  .plate-folio-caption {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .folio-latin {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .folio-latin h2 {
+    font-family: var(--display);
+    font-size: 1.32rem;
+    font-weight: 500;
+  }
+
+  .folio-latin h2 i {
+    font-style: italic;
+  }
+
+  .folio-latin span {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    color: var(--sienna);
+    text-transform: uppercase;
+  }
+
+  .folio-notes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--rule);
+    margin-top: 12px;
+    padding-top: 12px;
+    gap: 12px;
+  }
+
+  .folio-note-cell span {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .folio-note-cell strong {
+    font-family: var(--display);
+    font-size: 1.08rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* Plate Switcher Tabs */
+  .plate-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dotted var(--rule-strong);
+  }
+
+  .plate-btn {
+    background: transparent;
+    border: 1px solid var(--rule-strong);
+    padding: 8px 13px;
+    min-height: 38px;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-body);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .plate-btn:hover,
+  .plate-btn:focus-visible {
+    border-color: var(--ink);
+    background: var(--paper-warm);
+    outline: none;
+  }
+
+  .plate-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* CURATORIAL AUDIENCES STRIP */
+  .audience-strip {
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--paper-warm);
+  }
+
+  .audience-columns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .aud-col {
+    padding: 30px 26px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .aud-col:last-child {
+    border-right: none;
+  }
+
+  .aud-roman {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--sienna);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .aud-title {
+    font-family: var(--display);
+    font-size: 1.18rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .aud-copy {
+    font-size: 1.04rem;
+    color: var(--ink-body);
+    line-height: 1.52;
+  }
+
+  /* FOLIO SECTIONS */
+  .folio-section {
+    padding: 92px 0;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .section-masthead {
+    display: grid;
+    grid-template-columns: 240px 1fr 0.75fr;
+    gap: 36px;
+    align-items: baseline;
+    padding-bottom: 34px;
+    margin-bottom: 54px;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .masthead-num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--sienna);
+  }
+
+  .masthead-title {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.3vw, 3.15rem);
+    line-height: 1.12;
+  }
+
+  .masthead-title em {
+    font-family: var(--folio);
+    font-style: italic;
+    color: var(--sienna);
+  }
+
+  .masthead-lead {
+    font-size: 1.18rem;
+    color: var(--ink-body);
+    line-height: 1.58;
+  }
+
+  /* THREE ATLAS METHODOLOGY PLATES */
+  .method-triptych {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-card);
+  }
+
+  .method-plate {
+    padding: 38px 34px;
+    border-right: 1px solid var(--rule-strong);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .method-plate:last-child {
+    border-right: none;
+  }
+
+  .method-fig-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .method-diagram {
+    height: 128px;
+    margin-bottom: 26px;
+    display: grid;
+    place-items: center;
+    border-bottom: 1px dotted var(--rule-strong);
+    padding-bottom: 18px;
+  }
+
+  .method-plate h3 {
+    font-family: var(--display);
+    font-size: 1.52rem;
+    font-weight: 500;
+    margin-bottom: 12px;
+    line-height: 1.22;
+  }
+
+  .method-plate p {
+    font-size: 1.12rem;
+    color: var(--ink-body);
+    line-height: 1.62;
+    margin-bottom: 24px;
+  }
+
+  .method-footnote {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--verdigris);
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ARCHIVAL DOSSIER & CERTIFICATE OF AUTHENTICITY */
+  .certificate-spread {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 48px;
+    align-items: stretch;
+  }
+
+  .assay-ledger {
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-card);
+    padding: 36px;
+  }
+
+  .ledger-subhead {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--brass);
+    padding-bottom: 12px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--rule-strong);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .assay-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 34px;
+  }
+
+  .assay-row-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.73rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-body);
+    margin-bottom: 6px;
+  }
+
+  .assay-track {
+    height: 7px;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper);
+    padding: 1px;
+  }
+
+  .assay-fill {
+    height: 100%;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--ink),
+      var(--ink) 2px,
+      var(--sienna) 2px,
+      var(--sienna) 4px
+    );
+  }
+
+  .mineral-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 28px;
+  }
+
+  .mineral-table th,
+  .mineral-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+  }
+
+  .mineral-table th {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  .mineral-table td {
+    font-size: 1.06rem;
+    color: var(--ink);
+  }
+
+  .mineral-table td.mono-col {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+  }
+
+  .strata-scale {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 1px solid var(--rule-strong);
+    text-align: center;
+  }
+
+  .strata-step {
+    padding: 12px 6px;
+    border-right: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    color: var(--ink-muted);
+  }
+
+  .strata-step:last-child {
+    border-right: none;
+  }
+
+  .strata-step.active-horizon {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .strata-step strong {
+    display: block;
+    font-family: var(--display);
+    font-size: 1rem;
+    margin-bottom: 2px;
+    color: inherit;
+  }
+
+  /* Engraved Certificate Document */
+  .indenture-certificate {
+    border: 3px double var(--rule-double);
+    background: #FCFBF7;
+    padding: 38px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .cert-crest-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--rule-strong);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
+
+  .cert-doc-no {
+    font-family: var(--mono);
+    font-size: 0.67rem;
+    letter-spacing: 0.16em;
+    color: var(--sienna);
+    text-transform: uppercase;
+  }
+
+  .indenture-certificate h3 {
+    font-family: var(--display);
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-bottom: 16px;
+  }
+
+  .cert-statement {
+    font-family: var(--folio);
+    font-size: 1.18rem;
+    line-height: 1.68;
+    color: var(--ink-body);
+    margin-bottom: 28px;
+  }
+
+  .signature-seal-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 24px;
+  }
+
+  .hand-signature {
+    font-family: var(--folio);
+    font-style: italic;
+    font-size: 1.9rem;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .signatory-meta {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .pl-wax-stamp {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 1.5px solid var(--sienna);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    color: var(--sienna);
+    padding: 6px;
+    box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px rgba(140, 74, 39, 0.45);
+    flex-shrink: 0;
+  }
+
+  .cert-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* UNIT 04 CATALOGUE RAISONNÉ LEDGER */
+  .catalogue-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    gap: 42px;
+    align-items: start;
+  }
+
+  .atlas-spread > *,
+  .certificate-spread > *,
+  .catalogue-grid > * {
+    min-width: 0;
+  }
+
+  .raisonne-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .raisonne-table th {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 14px 14px;
+    border-bottom: 1px solid var(--rule-strong);
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .raisonne-table td {
+    padding: 18px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+
+  .raisonne-table tbody tr {
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+
+  .raisonne-table tbody tr:hover {
+    background: var(--paper-warm);
+  }
+
+  .folio-cat-code {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--sienna);
+    font-weight: 500;
+  }
+
+  .folio-cat-code small {
+    display: block;
+    color: var(--ink-muted);
+    font-size: 0.63rem;
+    font-weight: 400;
+  }
+
+  .folio-taxon {
+    font-family: var(--display);
+    font-size: 1.14rem;
+  }
+
+  .folio-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid var(--rule-strong);
+  }
+
+  .folio-badge.certified {
+    border-color: var(--verdigris);
+    color: var(--verdigris);
+    background: rgba(46, 90, 78, 0.06);
+  }
+
+  .field-chronicle {
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-warm);
+    padding: 28px;
+  }
+
+  .chronicle-head {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--rule-strong);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .chronicle-item {
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px dotted var(--rule-strong);
+  }
+
+  .chronicle-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .chronicle-stamp {
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+    color: var(--sienna);
+    margin-bottom: 4px;
+  }
+
+  .chronicle-item p {
+    font-size: 1.02rem;
+    color: var(--ink-body);
+    line-height: 1.5;
+  }
+
+  /* COLOPHON & SUBMISSION */
+  .colophon-cta {
+    padding: 84px 0;
+    border-bottom: 3px double var(--rule-strong);
+  }
+
+  .colophon-frame {
+    border: 1px solid var(--rule-strong);
+    background: var(--paper-card);
+    padding: 56px 48px;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .colophon-frame h2 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.2vw, 2.95rem);
+    line-height: 1.14;
+    margin-bottom: 14px;
+  }
+
+  .colophon-frame p {
+    font-size: 1.2rem;
+    color: var(--ink-body);
+    line-height: 1.6;
+  }
+
+  .colophon-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    border-left: 1px solid var(--rule-strong);
+    padding-left: 40px;
+  }
+
+  .site-footer {
+    padding: 34px 0 48px;
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .footer-nav {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-nav a {
+    color: var(--ink-body);
+    text-decoration: none;
+  }
+
+  .footer-nav a:hover {
+    color: var(--sienna);
+  }
+
+  /* Archival Notice Banner */
+  .archival-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    left: auto;
+    z-index: 90;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--brass);
+    padding: 15px 20px;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    letter-spacing: 0.09em;
+    max-width: min(390px, calc(100vw - 36px));
+    box-shadow: 0 16px 36px rgba(27, 25, 23, 0.25);
+    transform: translateY(140%);
+    opacity: 0;
+    transition: all 0.28s ease;
+  }
+
+  .archival-toast.visible {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Responsive */
+  @media (max-width: 1120px) {
+    .atlas-spread,
+    .section-masthead,
+    .method-triptych,
+    .certificate-spread,
+    .catalogue-grid,
+    .colophon-frame {
+      grid-template-columns: 1fr;
+    }
+    .method-plate {
+      border-right: none;
+      border-bottom: 1px solid var(--rule-strong);
+    }
+    .method-plate:last-child {
+      border-bottom: none;
+    }
+    .audience-columns {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .aud-col:nth-child(2) {
+      border-right: none;
+    }
+    .aud-col:nth-child(1),
+    .aud-col:nth-child(2) {
+      border-bottom: 1px solid var(--rule);
+    }
+    .colophon-actions {
+      border-left: none;
+      padding-left: 0;
+      border-top: 1px solid var(--rule-strong);
+      padding-top: 24px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .folio-shell {
+      padding: 0 18px;
+    }
+    .nav-menu, .running-head {
+      display: none;
+    }
+    .medallion-card {
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+    .folio-notes-grid,
+    .audience-columns {
+      grid-template-columns: 1fr;
+    }
+    .aud-col {
+      border-right: none !important;
+      border-bottom: 1px solid var(--rule);
+    }
+    .plate-inner-border,
+    .assay-ledger,
+    .indenture-certificate,
+    .colophon-frame {
+      padding: 22px 16px;
+    }
+    .strata-scale {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .strata-step {
+      font-size: 0.56rem;
+      padding: 8px 2px;
+    }
+    .mineral-table th,
+    .mineral-table td {
+      padding: 8px 4px;
+      font-size: 0.88rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="running-head">
+  <div class="folio-shell running-head-inner">
+    <span>FOLIO ARCHIVE · TOMOGRAPHIC &amp; STRATIGRAPHIC MONOGRAPHS</span>
+    <span>PROTOCOL 04.8 // RESOLUTION: <span class="unit-preserve">0.04µm</span> SYNCHROTRON CT // ACCURACY: 99.8%</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="folio-shell nav-bar">
+    <a href="#" class="brand">
+      <span class="brand-title">PaleonLabs</span>
+      <span class="brand-sub">Natural-History Authentication &amp; Stratigraphy</span>
+    </a>
+    <nav aria-label="Primary Folio Index">
+      <ul class="nav-menu">
+        <li><a href="#plates">Plate IV</a></li>
+        <li><a href="#methodology">Monographs</a></li>
+        <li><a href="#certificate">Certification</a></li>
+        <li><a href="#catalogue">Unit 04 Ledger</a></li>
+      </ul>
+    </nav>
+    <a href="#submit" class="btn-folio btn-ink">Commission Assay</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO: ATLAS FOLIO SPREAD & NUMBERED SPECIMEN PLATE -->
+  <section class="atlas-hero" id="plates">
+    <div class="folio-shell">
+      <div class="folio-rubric-bar">
+        <span>TOMUS IV · FASCICULUS VIII // <strong>UNEARTHING THE INCOMPUTABLE</strong></span>
+        <span>VERIFIED DIAGNOSTIC CERTAINTY: <strong>99.8%</strong></span>
+      </div>
+
+      <div class="atlas-spread">
+        <!-- Left Folio Column: Typography + Engraved PaleonScore Medallion -->
+        <div class="editorial-col">
+          <div class="plate-eyebrow">Forensic Paleontology &amp; AI Histology</div>
+          <h1 class="hero-heading">The Science of History, <em>The Tech of Tomorrow.</em></h1>
+          <p class="hero-deck">
+            PaleonLabs pairs field-hardened paleontological scholarship with 0.04μm synchrotron X-ray tomography, carbon dating precision, and neural bone-density mapping—issuing museum-grade provenance dossiers for collectors, auction houses, museums, and paleontologists.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#submit" class="btn-folio btn-ink">Initiate Your First Scan</a>
+            <a href="#certificate" class="btn-folio btn-parchment">Examine Signed Dossier</a>
+          </div>
+
+          <!-- PALEONSCORE AS AN ENGRAVED MEDALLION -->
+          <div class="medallion-card" aria-label="PaleonScore Engraved Medallion">
+            <div class="medallion-svg-wrap">
+              <svg class="medallion-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Engraved PaleonScore medallion reading 94.2">
+                <!-- Guilloche Outer Rosette Rings -->
+                <circle cx="100" cy="100" r="95" fill="#FCFBF7" stroke="#1B1917" stroke-width="1.2"/>
+                <circle cx="100" cy="100" r="90" fill="none" stroke="#8C4A27" stroke-width="0.7" stroke-dasharray="2 2"/>
+                <circle cx="100" cy="100" r="84" fill="none" stroke="#1B1917" stroke-width="0.8"/>
+
+                <!-- Engraved Radial Tick Marks (72 Fine Copperplate Strokes) -->
+                <g stroke="#1B1917" stroke-width="0.65" opacity="0.65">
+                  <circle cx="100" cy="100" r="78" fill="none" stroke-dasharray="1 5.8"/>
+                  <circle cx="100" cy="100" r="75" fill="none" stroke-dasharray="0.8 13.6" stroke-width="1.2"/>
+                </g>
+
+                <!-- Circular Legend Path -->
+                <defs>
+                  <path id="medalTopArc" d="M 32,100 A 68,68 0 1,1 168,100"/>
+                  <path id="medalBotArc" d="M 168,100 A 68,68 0 1,1 32,100"/>
+                </defs>
+                <text fill="#3A3630" font-family="IBM Plex Mono, monospace" font-size="7.3" letter-spacing="2.3">
+                  <textPath href="#medalTopArc" startOffset="50%" text-anchor="middle">PALEONSCORE · COMPOSITE INTEGRITY</textPath>
+                </text>
+                <text fill="#8C4A27" font-family="IBM Plex Mono, monospace" font-size="7" letter-spacing="2.1">
+                  <textPath href="#medalBotArc" startOffset="50%" text-anchor="middle">SYNCHROTRON · 0.04μm · PL-CERT</textPath>
+                </text>
+
+                <!-- Inner Engraved Medallion Core -->
+                <circle cx="100" cy="100" r="55" fill="none" stroke="#1B1917" stroke-width="1"/>
+                <circle cx="100" cy="100" r="51" fill="none" stroke="#7B6339" stroke-width="0.6"/>
+
+                <!-- Compass Cardinal Filigree -->
+                <line x1="100" y1="42" x2="100" y2="49" stroke="#8C4A27" stroke-width="1.2"/>
+                <line x1="100" y1="151" x2="100" y2="158" stroke="#8C4A27" stroke-width="1.2"/>
+                <line x1="42" y1="100" x2="49" y2="100" stroke="#8C4A27" stroke-width="1.2"/>
+                <line x1="151" y1="100" x2="158" y2="100" stroke="#8C4A27" stroke-width="1.2"/>
+
+                <!-- Score Numeral -->
+                <text x="100" y="108" text-anchor="middle" fill="#1B1917" font-family="Playfair Display, Georgia, serif" font-size="36" font-weight="500" id="medallionScoreText">94.2</text>
+                <text x="100" y="126" text-anchor="middle" fill="#6E675C" font-family="IBM Plex Mono, monospace" font-size="7.5" letter-spacing="1.6" id="medallionIdText">SPECIMEN TP-884</text>
+              </svg>
+            </div>
+
+            <div class="medallion-notes">
+              <h3>Engraved PaleonScore Seal</h3>
+              <h4 id="medallionTitle">Composite Integrity: 94.2 / 100</h4>
+              <p id="medallionDesc">
+                Synthesizes internal synchrotron density continuity, Haversian cellular histology, and Maastrichtian horizon isotope ratios into one institutional benchmark.
+              </p>
+              <div class="medallion-submetrics">
+                <span>AUTHENTICITY: <strong id="medAuth">99.1%</strong></span>
+                <span>SERRATION: <strong id="medPres">98.0%</strong></span>
+                <span>RARITY: <strong id="medRare">95.0%</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Folio Column: NUMBERED SPECIMEN PLATE -->
+        <figure class="numbered-plate" aria-labelledby="plateMainCaption">
+          <div class="plate-inner-border">
+            <div class="plate-top-caption">
+              <span><strong>TABULA IV.</strong> // SYNCHROTRON OSTEOLOGY</span>
+              <span id="plateCatalogRef">CAT. NO. 884-X-ALPHA · REF: PALEON_SENS_0884</span>
+            </div>
+
+            <div class="engraving-canvas">
+              <!-- Copperplate Natural-History Engraving SVG of T. rex Tooth TP-884 -->
+              <svg class="engraving-svg" viewBox="0 0 560 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Natural history atlas engraving of Tyrannosaurus rex tooth specimen TP-884 with hairline anatomical callouts and scale bar">
+                <!-- Subtle Folio Proportion Frame & Measurement Scale -->
+                <line x1="56" y1="40" x2="56" y2="335" stroke="#1B1917" stroke-width="0.6" opacity="0.45"/>
+                <g stroke="#1B1917" stroke-width="0.6" opacity="0.55" font-family="IBM Plex Mono, monospace" font-size="8" fill="#6E675C">
+                  <line x1="51" y1="50" x2="61" y2="50"/><text x="24" y="53">15cm</text>
+                  <line x1="53" y1="107" x2="59" y2="107"/><text x="24" y="110">12cm</text>
+                  <line x1="51" y1="164" x2="61" y2="164"/><text x="28" y="167">9cm</text>
+                  <line x1="53" y1="221" x2="59" y2="221"/><text x="28" y="224">6cm</text>
+                  <line x1="51" y1="278" x2="61" y2="278"/><text x="28" y="281">3cm</text>
+                  <line x1="51" y1="335" x2="61" y2="335"/><text x="28" y="338">0cm</text>
+                </g>
+
+                <!-- Engraved Specimen Silhouette (TP-884) -->
+                <path d="M206 334 C198 258, 216 158, 272 78 C293 48, 317 31, 338 26 C344 54, 337 110, 325 178 C313 244, 306 294, 306 336 C276 344, 232 342, 206 334 Z"
+                      fill="#F4EFE4" stroke="#1B1917" stroke-width="1.5"/>
+
+                <!-- Copperplate Hatching Shading Lines along Labial Curvature -->
+                <g stroke="#1B1917" stroke-width="0.55" opacity="0.52">
+                  <path d="M214 316 C234 319, 252 318, 266 314"/>
+                  <path d="M212 298 C232 302, 250 301, 264 297"/>
+                  <path d="M212 280 C233 284, 252 282, 266 278"/>
+                  <path d="M214 262 C236 266, 253 264, 268 259"/>
+                  <path d="M218 244 C238 248, 256 246, 270 241"/>
+                  <path d="M222 226 C242 230, 260 227, 274 222"/>
+                  <path d="M227 208 C247 212, 264 209, 278 204"/>
+                  <path d="M233 190 C252 194, 269 191, 283 185"/>
+                  <path d="M240 172 C259 175, 275 172, 289 166"/>
+                  <path d="M248 154 C266 157, 281 154, 294 148"/>
+                  <path d="M256 136 C274 139, 288 136, 300 130"/>
+                  <path d="M266 118 C282 120, 295 117, 307 112"/>
+                  <path d="M277 100 C292 102, 303 99, 314 94"/>
+                  <path d="M289 82 C302 84, 312 81, 321 76"/>
+                  <path d="M303 64 C313 65, 321 63, 328 59"/>
+                </g>
+
+                <!-- Internal Tomography Cutaway Overlay (Dentine & Pulp Chamber) -->
+                <path d="M230 326 C226 262, 242 178, 286 106 C298 86, 311 70, 323 61 C324 96, 317 144, 307 198 C297 252, 291 290, 290 328 Z"
+                      stroke="#8C4A27" stroke-width="0.95" stroke-dasharray="4 3" fill="rgba(140, 74, 39, 0.045)"/>
+
+                <!-- Transverse Section Ellipses (Fig. a, Fig. b) -->
+                <ellipse cx="298" cy="128" rx="28" ry="6.5" stroke="#2E5A4E" stroke-width="0.9"/>
+                <ellipse cx="277" cy="202" rx="42" ry="8.5" stroke="#8C4A27" stroke-width="0.9"/>
+
+                <!-- Distal Carina Serration Detail Inset Circle (Fig. II) -->
+                <circle cx="458" cy="272" r="46" fill="#FAF8F3" stroke="#1B1917" stroke-width="0.9"/>
+                <circle cx="458" cy="272" r="42" fill="none" stroke="#1B1917" stroke-width="0.5" stroke-dasharray="2 2"/>
+                <path d="M446 236 L454 242 L446 248 L455 254 L446 260 L455 266 L446 272 L455 278 L446 284 L455 290 L446 296 L454 302"
+                      stroke="#1B1917" stroke-width="1.1" fill="none"/>
+                <text x="458" y="332" text-anchor="middle" fill="#6E675C" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="11">Fig. 2 — Carina denticles (0.04μm)</text>
+
+                <!-- Anatomical Hairline Leader Callout A: Serration -->
+                <circle cx="331" cy="134" r="3.5" fill="#2E5A4E"/>
+                <polyline points="335,134 360,96 546,96" stroke="#1B1917" stroke-width="0.75"/>
+                <text x="364" y="89" fill="#1B1917" font-family="IBM Plex Mono, monospace" font-size="8.5" letter-spacing="0.8">FIG. 1a · SERRATION: 98.0%</text>
+                <text x="364" y="109" fill="#6E675C" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="11.5">Intact enamel denticles; no resin</text>
+
+                <!-- Anatomical Hairline Leader Callout B: Micro-fracture -->
+                <path d="M238 228 L262 236 L276 232 L292 240" stroke="#8C4A27" stroke-width="1.25"/>
+                <circle cx="238" cy="228" r="3.5" fill="#8C4A27"/>
+                <polyline points="234,228 194,202 68,202" stroke="#8C4A27" stroke-width="0.75"/>
+                <text x="70" y="195" fill="#8C4A27" font-family="IBM Plex Mono, monospace" font-size="8.5" letter-spacing="0.8">FIG. 1b · MICRO-FRACTURE</text>
+                <text x="70" y="215" fill="#6E675C" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="11.5">Natural calcite vein; zero glue</text>
+              </svg>
+            </div>
+
+            <figcaption class="plate-folio-caption" id="plateMainCaption">
+              <div class="folio-latin">
+                <h2 id="plateTaxonHeading">Plate IV — <i>Tyrannosaurus rex</i> Maxillary Tooth (TP-884)</h2>
+                <span id="plateStatusTag">STATUS: PL-CERT VERIFIED</span>
+              </div>
+              <p style="font-size:1.06rem; color:var(--ink-body);" id="plateFolioNotes">
+                Upper Maastrichtian horizon (68.0M yrs). Non-destructive synchrotron CT tomography confirms intact pulp mineralisation and natural calcite micro-veining across 15.4cm crown height.
+              </p>
+
+              <div class="folio-notes-grid">
+                <div class="folio-note-cell">
+                  <span>Epoch Horizon</span>
+                  <strong id="plateAge">68.0M Yrs</strong>
+                </div>
+                <div class="folio-note-cell">
+                  <span>Specimen Mass</span>
+                  <strong id="plateMass">422.4 g</strong>
+                </div>
+                <div class="folio-note-cell">
+                  <span>Crown Dimension</span>
+                  <strong id="plateDim">15.4 cm</strong>
+                </div>
+                <div class="folio-note-cell">
+                  <span>Scan Modality</span>
+                  <strong>0.04μm CT</strong>
+                </div>
+              </div>
+
+              <div class="plate-switcher" role="tablist" aria-label="Examine Registered Folio Plates">
+                <button type="button" class="plate-btn active" data-plate="tp884">Plate IV · TP-884 (T. rex)</button>
+                <button type="button" class="plate-btn" data-plate="th551">Plate V · TH-551 (Triceratops)</button>
+                <button type="button" class="plate-btn" data-plate="vc210">Plate VI · VC-210 (Velociraptor)</button>
+              </div>
+            </figcaption>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURATORIAL AUDIENCES -->
+  <section class="audience-strip" aria-label="Institutional Readership">
+    <div class="folio-shell">
+      <div class="audience-columns">
+        <div class="aud-col">
+          <span class="aud-roman">I. Auction Houses</span>
+          <h2 class="aud-title">Consignment Integrity</h2>
+          <p class="aud-copy">Definitive pre-sale radiographs and signed PDF provenance certificates protecting landmark natural-history lots.</p>
+        </div>
+        <div class="aud-col">
+          <span class="aud-roman">II. Museums &amp; Curators</span>
+          <h2 class="aud-title">Non-Destructive Archiving</h2>
+          <p class="aud-copy">Sub-micron 0.04μm internal osteological slices without sectioning irreplaceable holotype specimens.</p>
+        </div>
+        <div class="aud-col">
+          <span class="aud-roman">III. Private Collectors</span>
+          <h2 class="aud-title">Private Vault Dashboards</h2>
+          <p class="aud-copy">Permanent digital specimen folios tracking PaleonScore metrics, mineral composition, and stratigraphic age.</p>
+        </div>
+        <div class="aud-col">
+          <span class="aud-roman">IV. Paleontologists</span>
+          <h2 class="aud-title">Honoring the Science</h2>
+          <p class="aud-copy">Amplifying traditional field-hardened anatomical expertise with global stratigraphic and isotope cross-referencing.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHODOLOGY TRIPTYCH: THE SCIENCE BEHIND THE SCORE -->
+  <section class="folio-section" id="methodology">
+    <div class="folio-shell">
+      <div class="section-masthead">
+        <div class="masthead-num">MONOGRAPH § 01 — 03</div>
+        <h2 class="masthead-title">The Science <em>Behind the Score</em></h2>
+        <p class="masthead-lead">
+          Every PaleonScore is derived from three independent physical and computational examinations, eliminating composite forgeries with 99.8% diagnostic accuracy.
+        </p>
+      </div>
+
+      <div class="method-triptych">
+        <!-- Module 1 -->
+        <article class="method-plate">
+          <div>
+            <div class="method-fig-head">
+              <span>ANALYSIS MODULE 01</span>
+              <span>FIG. A · 0.04μm</span>
+            </div>
+            <div class="method-diagram" aria-hidden="true">
+              <svg width="180" height="96" viewBox="0 0 180 96" fill="none">
+                <ellipse cx="90" cy="48" rx="74" ry="22" stroke="#1B1917" stroke-width="0.9"/>
+                <ellipse cx="90" cy="48" rx="48" ry="14" stroke="#8C4A27" stroke-width="0.8" stroke-dasharray="3 2"/>
+                <ellipse cx="90" cy="48" rx="22" ry="7" stroke="#2E5A4E" stroke-width="0.9"/>
+                <line x1="10" y1="48" x2="170" y2="48" stroke="#1B1917" stroke-width="0.5"/>
+                <line x1="90" y1="10" x2="90" y2="86" stroke="#1B1917" stroke-width="0.5"/>
+              </svg>
+            </div>
+            <h3>Advanced X-Ray Tomography</h3>
+            <p>
+              High-resolution synchrotron CT sees deep inside fossilized bone and enamel to reveal hidden plaster cores, polymer repairs, or root grafts—mapping internal density variations and structural micro-fractures slice by slice.
+            </p>
+          </div>
+          <div class="method-footnote">RESOLUTION: 0.04μm VOXEL PITCH</div>
+        </article>
+
+        <!-- Module 2 -->
+        <article class="method-plate">
+          <div>
+            <div class="method-fig-head">
+              <span>INTELLIGENCE MODULE 02</span>
+              <span>FIG. B · NEURAL</span>
+            </div>
+            <div class="method-diagram" aria-hidden="true">
+              <svg width="180" height="96" viewBox="0 0 180 96" fill="none">
+                <circle cx="52" cy="48" r="28" stroke="#1B1917" stroke-width="0.8"/>
+                <circle cx="90" cy="48" r="28" stroke="#8C4A27" stroke-width="0.8"/>
+                <circle cx="128" cy="48" r="28" stroke="#2E5A4E" stroke-width="0.8"/>
+                <circle cx="52" cy="48" r="3" fill="#1B1917"/>
+                <circle cx="90" cy="48" r="3" fill="#8C4A27"/>
+                <circle cx="128" cy="48" r="3" fill="#2E5A4E"/>
+                <line x1="52" y1="48" x2="128" y2="48" stroke="#1B1917" stroke-width="0.6"/>
+              </svg>
+            </div>
+            <h3>AI Authenticity Engine</h3>
+            <p>
+              Proprietary machine-learning models compare cellular bone trabeculae and carina serration geometry against thousands of verified museum reference fossils, isolating synthetic casts and micro-anomalies human eyes miss.
+            </p>
+          </div>
+          <div class="method-footnote">BENCHMARK ACCURACY: 99.8%</div>
+        </article>
+
+        <!-- Module 3 -->
+        <article class="method-plate">
+          <div>
+            <div class="method-fig-head">
+              <span>GEOSPATIAL MODULE 03</span>
+              <span>FIG. C · HORIZON</span>
+            </div>
+            <div class="method-diagram" aria-hidden="true">
+              <svg width="180" height="96" viewBox="0 0 180 96" fill="none">
+                <path d="M14 26 Q 60 16, 94 28 T 166 24" stroke="#1B1917" stroke-width="0.8"/>
+                <path d="M14 48 Q 58 38, 96 50 T 166 44" stroke="#8C4A27" stroke-width="1.2"/>
+                <path d="M14 70 Q 62 62, 92 72 T 166 68" stroke="#1B1917" stroke-width="0.8"/>
+                <circle cx="96" cy="50" r="4" fill="#8C4A27"/>
+              </svg>
+            </div>
+            <h3>Geological Context Mapping</h3>
+            <p>
+              Combines excavation site stratigraphy, mineral matrix spectroscopy, and carbon dating precision to confirm provenance—cross-referencing global sedimentary formations to lock each specimen to its true epoch depth.
+            </p>
+          </div>
+          <div class="method-footnote">ISOTOPE &amp; STRATA CROSS-LOCK</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSAY BREAKDOWN & SIGNED INDENTURE CERTIFICATE -->
+  <section class="folio-section" id="certificate">
+    <div class="folio-shell">
+      <div class="section-masthead">
+        <div class="masthead-num">ARCHIVAL RECORD · TP-884</div>
+        <h2 class="masthead-title">Mineral Assay &amp; <em>Signed Certification</em></h2>
+        <p class="masthead-lead">
+          Each authenticated specimen is accompanied by an exhaustive quantitative ledger and an official PL-CERT dossier bearing the digital signature of our Chief Stratigrapher.
+        </p>
+      </div>
+
+      <div class="certificate-spread">
+        <!-- Quantitative Assay Ledger -->
+        <div class="assay-ledger">
+          <div class="ledger-subhead">
+            <span>I. PALEONSCORE QUANTITATIVE INDICES</span>
+            <span>SPECIMEN TP-884</span>
+          </div>
+
+          <div class="assay-bars">
+            <div>
+              <div class="assay-row-label"><span>Authenticity Index (Cellular &amp; Isotope)</span><strong>99.1%</strong></div>
+              <div class="assay-track"><div class="assay-fill" style="width:99.1%"></div></div>
+            </div>
+            <div>
+              <div class="assay-row-label"><span>Enamel &amp; Carina Serration Integrity</span><strong>98.0%</strong></div>
+              <div class="assay-track"><div class="assay-fill" style="width:98.0%"></div></div>
+            </div>
+            <div>
+              <div class="assay-row-label"><span>Taxonomic &amp; Horizon Rarity</span><strong>95.0%</strong></div>
+              <div class="assay-track"><div class="assay-fill" style="width:95.0%"></div></div>
+            </div>
+            <div>
+              <div class="assay-row-label"><span>Osteological Matrix Preservation</span><strong>88.4%</strong></div>
+              <div class="assay-track"><div class="assay-fill" style="width:88.4%"></div></div>
+            </div>
+          </div>
+
+          <div class="ledger-subhead">
+            <span>II. MINERAL MATRIX SPECTROSCOPY</span>
+            <span>100.0% MASS</span>
+          </div>
+
+          <div style="overflow-x:auto;">
+          <table class="mineral-table" aria-label="Mineral Matrix Composition of Specimen TP-884">
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Mineral Constituent</th>
+                <th>Diagnostic Role</th>
+                <th>Proportion</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-col">Ca</td>
+                <td>Calcium Apatite</td>
+                <td>Primary biogenic enamel lattice</td>
+                <td class="mono-col">62.4%</td>
+              </tr>
+              <tr>
+                <td class="mono-col">Ph</td>
+                <td>Phosphate Phase</td>
+                <td>Fossilization bio-mineral preservation</td>
+                <td class="mono-col">24.8%</td>
+              </tr>
+              <tr>
+                <td class="mono-col">Si</td>
+                <td>Silica Infill</td>
+                <td>Percolated Hell Creek permineralization</td>
+                <td class="mono-col">8.2%</td>
+              </tr>
+              <tr>
+                <td class="mono-col">Ot</td>
+                <td>Trace Elements</td>
+                <td>Diagenetic iron &amp; calcite micro-veins</td>
+                <td class="mono-col">4.6%</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+
+          <div class="ledger-subhead" style="margin-bottom:14px;">
+            <span>III. STRATIGRAPHIC EPOCH CORRELATION</span>
+            <span>PEAK: 68M YRS</span>
+          </div>
+          <div class="strata-scale">
+            <div class="strata-step"><strong>72M</strong>Campanian</div>
+            <div class="strata-step"><strong>70M</strong>Lower Maas.</div>
+            <div class="strata-step active-horizon"><strong>68M</strong>Specimen Lock</div>
+            <div class="strata-step"><strong>66M</strong>K-Pg Boundary</div>
+            <div class="strata-step"><strong>64M</strong>Danian</div>
+          </div>
+        </div>
+
+        <!-- Formal Certificate of Authenticity -->
+        <div class="indenture-certificate">
+          <div>
+            <div class="cert-crest-row">
+              <span class="cert-doc-no">DOSSIER NO. PL-CERT-0884 // UNIT 04</span>
+              <span class="cert-doc-no">99.8% CONFIDENCE</span>
+            </div>
+
+            <h3>Certification of Authenticity</h3>
+            <p class="cert-statement">
+              “This document verifies that specimen <strong>TP-884</strong> (Catalog ID <em>884-X-ALPHA</em>, <i>Tyrannosaurus rex</i> tooth, 422.4g, 15.4cm) has undergone a full-spectrum molecular analysis, including 0.04μm high-resolution synchrotron CT scanning, geological context mapping, and radiocarbon/isotope verification. PaleonLabs guarantees the structural integrity and historical provenance as stated in this technical dossier.”
+            </p>
+            <p class="cert-statement" style="font-size:1.05rem; color:var(--ink-muted);">
+              Beyond sensors and algorithms lies an enduring respect for the pioneers of paleontology. Every score generated by PaleonLabs is a synthesis of digital precision and traditional field-hardened wisdom.
+            </p>
+          </div>
+
+          <div>
+            <div class="signature-seal-row">
+              <div>
+                <div class="hand-signature">Dr. Elara Vance</div>
+                <div class="signatory-meta">DR. ELARA VANCE · CHIEF STRATIGRAPHER</div>
+                <div class="signatory-meta" style="margin-top:3px;">DIGITAL CRYPTOGRAPHIC SIGNATURE VERIFIED</div>
+              </div>
+              <div class="pl-wax-stamp" aria-label="Official PL-CERT Seal">
+                <span>PALEONLABS<br><strong>PL-CERT</strong><br>VERIFIED</span>
+              </div>
+            </div>
+
+            <div class="cert-btn-group">
+              <button type="button" class="btn-folio btn-ink" id="folioPdfBtn">Download PDF Report</button>
+              <button type="button" class="btn-folio btn-parchment" id="folioCiteBtn">Copy Archival Citation</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UNIT 04 CATALOGUE RAISONNÉ & FIELD CHRONICLE -->
+  <section class="folio-section" id="catalogue">
+    <div class="folio-shell">
+      <div class="section-masthead">
+        <div class="masthead-num">CATALOGUE RAISONNÉ · UNIT 04</div>
+        <h2 class="masthead-title">Registered Specimens &amp; <em>Lab Chronicle</em></h2>
+        <p class="masthead-lead">
+          Live archival ledger from Field Operations Unit 04 (Sector G). Click any registered entry to inspect its engraved PaleonScore medallion and plate notes at the top of the folio.
+        </p>
+      </div>
+
+      <div class="catalogue-grid">
+        <div style="overflow-x:auto;">
+          <table class="raisonne-table">
+            <thead>
+              <tr>
+                <th>Plate / Catalog</th>
+                <th>Specimen Designation</th>
+                <th>Estimated Age</th>
+                <th>Authenticity</th>
+                <th>Standing</th>
+                <th>PaleonScore</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-folio-select="tp884">
+                <td class="folio-cat-code">TP-884<small>884-X-ALPHA</small></td>
+                <td class="folio-taxon"><i>Tyrannosaurus rex</i> Tooth</td>
+                <td>68.0M Years</td>
+                <td>99.1%</td>
+                <td><span class="folio-badge certified">Scan Complete</span></td>
+                <td style="font-family:var(--display); font-size:1.25rem;">94.2</td>
+              </tr>
+              <tr data-folio-select="vc210">
+                <td class="folio-cat-code">VC-210<small>210-B-OMEGA</small></td>
+                <td class="folio-taxon"><i>Velociraptor</i> Pedal Claw</td>
+                <td>Calculating</td>
+                <td>Verifying</td>
+                <td><span class="folio-badge">Processing (65%)</span></td>
+                <td style="font-family:var(--display); font-size:1.25rem;">--.-</td>
+              </tr>
+              <tr data-folio-select="th551">
+                <td class="folio-cat-code">TH-551<small>551-H-SIGMA</small></td>
+                <td class="folio-taxon"><i>Triceratops</i> Brow Horn</td>
+                <td>66.5M Years</td>
+                <td>88.4%</td>
+                <td><span class="folio-badge">Prelim Assay</span></td>
+                <td style="font-family:var(--display); font-size:1.25rem;">81.5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="field-chronicle" aria-label="Unit 04 Lab Journal">
+          <div class="chronicle-head">
+            <span>UNIT 04 LAB JOURNAL</span>
+            <span>VAULT: 18°C STABLE</span>
+          </div>
+          <div class="chronicle-item">
+            <div class="chronicle-stamp">14:22 — STATUS: OK</div>
+            <p>Analysis complete for TP-884. Authenticity verified at 99.1% via isotope dating and 0.04μm structural density tomography.</p>
+          </div>
+          <div class="chronicle-item">
+            <div class="chronicle-stamp">11:05 — STATUS: INBOUND</div>
+            <p>New specimen (TH-551) received at Unit 04 archival vault. Initial decontamination and matrix surface photography logged.</p>
+          </div>
+          <div class="chronicle-item">
+            <div class="chronicle-stamp">08:45 — CALIBRATION NOTE</div>
+            <p>X-ray depth-mapping calibration completed on Scanner B ahead of VC-210 dromaeosaurid claw tomography sequence.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLOPHON & INTAKE SUBMISSION -->
+  <section class="colophon-cta" id="submit">
+    <div class="folio-shell">
+      <div class="colophon-frame">
+        <div>
+          <div class="plate-eyebrow">Archival Intake · Protocol 04.8</div>
+          <h2>Submit a Specimen for Tomographic Certification</h2>
+          <p>
+            Whether authenticating a marquee auction lot, Accessioning a museum holotype, or documenting a private collection, Unit 04 provides bonded vault intake and full PL-CERT folios.
+          </p>
+        </div>
+        <div class="colophon-actions">
+          <button type="button" class="btn-folio btn-ink" id="commissionBtn">Request Curatorial Intake</button>
+          <a href="#plates" class="btn-folio btn-parchment">Return to Plate IV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="folio-shell footer-row">
+    <div>PALEONLABS STRATIGRAPHY DIV. · ARCHIVAL FOLIO EDITION</div>
+    <div class="footer-nav">
+      <a href="#plates">Tabula IV</a>
+      <a href="#methodology">Protocol 04.8</a>
+      <a href="#certificate">PL-CERT Registry</a>
+    </div>
+  </div>
+</footer>
+
+<div class="archival-toast" id="archivalToast" role="status" aria-live="polite"></div>
+
+<script>
+  (function () {
+    const plates = {
+      tp884: {
+        score: '94.2',
+        medId: 'SPECIMEN TP-884',
+        medTitle: 'Composite Integrity: 94.2 / 100',
+        medDesc: 'Synthesizes internal synchrotron density continuity, Haversian cellular histology, and Maastrichtian horizon isotope ratios into one institutional benchmark.',
+        auth: '99.1%',
+        pres: '98.0%',
+        rare: '95.0%',
+        catRef: 'CAT. NO. 884-X-ALPHA · REF: PALEON_SENS_0884',
+        heading: 'Plate IV — <i>Tyrannosaurus rex</i> Maxillary Tooth (TP-884)',
+        status: 'STATUS: PL-CERT VERIFIED',
+        notes: 'Upper Maastrichtian horizon (68.0M yrs). Non-destructive synchrotron CT tomography confirms intact pulp mineralisation and natural calcite micro-veining across 15.4cm crown height.',
+        age: '68.0M Yrs',
+        mass: '422.4 g',
+        dim: '15.4 cm'
+      },
+      th551: {
+        score: '81.5',
+        medId: 'SPECIMEN TH-551',
+        medTitle: 'Preliminary Integrity: 81.5 / 100',
+        medDesc: 'Initial cortical bone scan indicates authentic Hell Creek ceratopsian vascular canals with minor historical consolidation along the proximal base.',
+        auth: '88.4%',
+        pres: '84.0%',
+        rare: '91.2%',
+        catRef: 'CAT. NO. 551-H-SIGMA · UNIT 04 INTAKE',
+        heading: 'Plate V — <i>Triceratops</i> Supraorbital Horn (TH-551)',
+        status: 'STATUS: PRELIM ASSAY LOGGED',
+        notes: 'Terminal Cretaceous horizon (66.5M yrs). Decontamination complete; awaiting high-energy 0.04μm core pass to map basal restoration boundary.',
+        age: '66.5M Yrs',
+        mass: '6,840 g',
+        dim: '48.2 cm'
+      },
+      vc210: {
+        score: '65%',
+        medId: 'SPECIMEN VC-210',
+        medTitle: 'Tomography In Progress (65%)',
+        medDesc: 'Active synchrotron beamline pass indexing ungual flexor tubercle density and keratine-sheath groove micro-stratigraphy.',
+        auth: 'VERIFYING',
+        pres: 'SCANNING',
+        rare: '96.5%',
+        catRef: 'CAT. NO. 210-B-OMEGA · SCANNER B ACTIVE',
+        heading: 'Plate VI — <i>Velociraptor</i> Pedal Ungual Claw (VC-210)',
+        status: 'STATUS: PROCESSING (65%)',
+        notes: 'Campanian aeolian sandstone matrix. Live 0.04μm slice reconstruction underway prior to Dr. Elara Vance signatory review.',
+        age: 'Calculating',
+        mass: '38.6 g',
+        dim: '6.8 cm'
+      }
+    };
+
+    const toast = document.getElementById('archivalToast');
+    let timer = null;
+
+    function notify(text) {
+      toast.textContent = text;
+      toast.classList.add('visible');
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        toast.classList.remove('visible');
+      }, 3800);
+    }
+
+    function activatePlate(key, scrollUp) {
+      const p = plates[key];
+      if (!p) return;
+      document.getElementById('medallionScoreText').textContent = p.score;
+      document.getElementById('medallionIdText').textContent = p.medId;
+      document.getElementById('medallionTitle').textContent = p.medTitle;
+      document.getElementById('medallionDesc').textContent = p.medDesc;
+      document.getElementById('medAuth').textContent = p.auth;
+      document.getElementById('medPres').textContent = p.pres;
+      document.getElementById('medRare').textContent = p.rare;
+      document.getElementById('plateCatalogRef').textContent = p.catRef;
+      document.getElementById('plateTaxonHeading').innerHTML = p.heading;
+      document.getElementById('plateStatusTag').textContent = p.status;
+      document.getElementById('plateFolioNotes').textContent = p.notes;
+      document.getElementById('plateAge').textContent = p.age;
+      document.getElementById('plateMass').textContent = p.mass;
+      document.getElementById('plateDim').textContent = p.dim;
+
+      document.querySelectorAll('.plate-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-plate') === key);
+      });
+
+      if (scrollUp) {
+        notify('FOLIO PLATE LOADED // ' + p.medId + ' (' + p.catRef.split('·')[0].trim() + ')');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    document.querySelectorAll('.plate-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activatePlate(btn.getAttribute('data-plate'), false);
+      });
+    });
+
+    document.querySelectorAll('[data-folio-select]').forEach(function (row) {
+      row.addEventListener('click', function () {
+        activatePlate(row.getAttribute('data-folio-select'), true);
+      });
+    });
+
+    document.getElementById('folioPdfBtn').addEventListener('click', function () {
+      notify('PREPARING ARCHIVAL FOLIO PDF // PL-CERT-0884_SIGNED_VANCE.PDF');
+    });
+
+    document.getElementById('folioCiteBtn').addEventListener('click', function () {
+      const citation = 'PaleonLabs Stratigraphy Div., Dossier PL-CERT-0884 (Specimen TP-884, PaleonScore 94.2, 0.04μm Synchrotron CT), signed Dr. Elara Vance.';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(citation);
+      }
+      notify('ARCHIVAL CITATION COPIED TO CLIPBOARD // PL-CERT-0884');
+    });
+
+    document.getElementById('commissionBtn').addEventListener('click', function () {
+      notify('CURATORIAL INTAKE DISPATCHED // UNIT 04 VAULT COURIER SCHEDULE');
+    });
+  })();
+</script>
+</body>
+</html>

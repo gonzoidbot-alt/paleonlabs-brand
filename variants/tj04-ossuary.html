@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaleonLabs — Ossuary · The Vitrine</title>
+<meta name="description" content="AI-powered fossil authentication and dating for collectors, auction houses, museums and paleontologists.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#101512;--bg2:#161d19;--bone:#e8dfc8;--mute:#9a9d8e;--brass:#b8924a;--brass2:#d8b66f;--line:rgba(184,146,74,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--bone);font:300 16px/1.65 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Cormorant,Georgia,serif;font-weight:500}
+a{color:inherit;text-decoration:none}
+#stage{position:fixed;inset:0;z-index:0;transition:opacity .3s}
+#stage canvas{display:block;width:100%;height:100%;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#fallback{position:fixed;inset:0;z-index:0;display:none;align-items:center;justify-content:center;opacity:.9}
+.nofx #fallback{display:flex}.nofx #stage,.nofx #ctl,.nofx #hud-tl small{display:none}
+#fallback svg{width:min(90vw,1000px);height:auto}
+#fallback .v{fill:none;stroke:var(--bone);stroke-width:2;opacity:0;animation:fin 1.2s forwards}
+@keyframes fin{from{opacity:0;transform:translateY(-30px)}to{opacity:.85}}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(10,13,11,.85) 100%)}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;background:linear-gradient(#101512ee,transparent)}
+header b{font:600 1.35rem Cormorant,serif;letter-spacing:.28em;color:var(--brass2)}
+nav{display:flex;gap:28px;align-items:center;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+nav a:hover{color:var(--bone)}
+.btn{display:inline-block;border:1px solid var(--brass);color:var(--brass2);padding:11px 22px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;background:transparent;cursor:pointer;font-family:inherit;transition:.3s}
+.btn:hover{background:var(--brass);color:#101512}
+.btn.solid{background:var(--brass);color:#101512}.btn.solid:hover{background:var(--brass2)}
+main{position:relative;z-index:5}
+.hero{min-height:max(100vh,780px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;padding:0 4vw 9vh;pointer-events:none}
+.hero>*{pointer-events:auto}
+.plate{display:inline-block;border:1px solid var(--line);padding:4px 12px;font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--brass2);background:rgba(16,21,18,.6)}
+.hero h1{font-size:clamp(3rem,7.4vw,6.4rem);line-height:.98;font-style:italic;font-weight:400;margin:18px 0 20px;text-shadow:0 2px 30px #101512}
+.hero p{max-width:470px;color:#c4c2b0;margin-bottom:30px;text-shadow:0 0 18px #101512}
+.hero .acts{display:flex;gap:14px;flex-wrap:wrap}
+#score{justify-self:end;width:min(380px,100%);border:1px solid var(--brass);background:linear-gradient(160deg,rgba(32,40,34,.82),rgba(16,21,18,.88));backdrop-filter:blur(8px);padding:26px 28px;position:relative;opacity:0;transform:translateY(24px);transition:opacity 1.2s,transform 1.2s,box-shadow 1.6s}
+#score.on{opacity:1;transform:none;box-shadow:0 0 80px rgba(184,146,74,.22),inset 0 0 0 4px rgba(16,21,18,.9),inset 0 0 0 5px var(--line)}
+#score i{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#f1d99a,#7a5c25);top:10px}
+#score i:nth-child(1){left:10px}#score i:nth-child(2){right:10px}
+#score .k{font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:var(--brass2);display:flex;justify-content:space-between;margin-bottom:6px}
+#score h3{font-size:2rem;font-style:italic;margin-bottom:16px;font-weight:400}
+.m{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-bottom:14px;font-size:.8rem;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.m b{font:500 1.9rem/1 Cormorant,serif;color:var(--bone);letter-spacing:0}
+.m u{grid-column:1/3;height:2px;background:rgba(232,223,200,.12);text-decoration:none;position:relative;display:block;margin-top:4px}
+.m u s{position:absolute;inset:0;background:var(--brass);width:0;transition:width 2s cubic-bezier(.2,.7,.2,1);text-decoration:none}
+#score .ft{font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.hud{position:fixed;z-index:15;font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--brass2);pointer-events:none}
+#hud-tl{left:4vw;top:84px}#hud-r{right:4vw;top:84px;text-align:right}
+.hud span{display:block;color:var(--mute)}
+#hud-st{color:var(--bone)}
+#tip{position:fixed;z-index:30;pointer-events:none;opacity:0;transition:opacity .2s;border:1px solid var(--brass);background:rgba(16,21,18,.92);padding:8px 12px;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--brass2);transform:translate(16px,-50%)}
+#tip b{display:block;font:500 1.05rem Cormorant,serif;letter-spacing:.04em;text-transform:none;color:var(--bone)}
+#ctl{position:fixed;z-index:15;left:4vw;bottom:20px;display:flex;gap:12px;align-items:center}
+#ctl .btn{padding:8px 14px;font-size:.62rem;background:rgba(16,21,18,.7)}
+#ctl small{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.sec{padding:15vh 4vw;position:relative;background:linear-gradient(transparent,rgba(16,21,18,.94) 160px)}
+.sec.solid{background:rgba(16,21,18,.94)}
+.sh{max-width:1200px;margin:0 auto 56px;display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.sh h2{font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.05;font-weight:400}
+.sh h2 em{color:var(--brass2)}
+.sh p{max-width:380px;color:var(--mute)}
+.grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.cell{position:relative;border:1px solid rgba(232,223,200,.14);background:linear-gradient(180deg,#1a231e 0%,#0f1411 100%);min-height:340px;display:flex;flex-direction:column;overflow:hidden;transition:.4s;box-shadow:inset 0 0 0 6px #0c100e,inset 0 0 0 7px rgba(184,146,74,.25)}
+.cell::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(232,223,200,.07) 42%,transparent 54%);transform:translateX(-120%);transition:transform 1.1s;pointer-events:none}
+.cell:hover{border-color:var(--brass);transform:translateY(-4px)}
+.cell:hover::before{transform:translateX(120%)}
+.cell.wide{grid-column:span 2}
+.spec{flex:1;display:flex;align-items:center;justify-content:center;padding:34px 20px 10px;min-height:150px}
+.spec svg{width:96px;height:96px;stroke:var(--bone);fill:none;stroke-width:1.2;opacity:.85}
+.spec .big{font:400 4.4rem/1 Cormorant,serif;font-style:italic;color:var(--bone)}
+.cell.wide .big{font-size:3.6rem}
+.label{margin:0 14px 14px;border:1px solid var(--brass);background:linear-gradient(#2a2417,#1b170f);padding:12px 14px;position:relative}
+.label small{font-size:.58rem;letter-spacing:.24em;text-transform:uppercase;color:var(--brass2)}
+.label h3{font-size:1.35rem;line-height:1.15;margin:2px 0 4px;color:var(--bone)}
+.label p{font-size:.8rem;color:#b3ad98;line-height:1.5}
+.cell .no{position:absolute;top:16px;left:18px;font-size:.6rem;letter-spacing:.25em;color:var(--brass);text-transform:uppercase}
+.cell .fig{position:absolute;top:16px;right:18px;font-size:.58rem;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.cert{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center}
+.cert h2{font-size:clamp(2.4rem,5.4vw,4.4rem);line-height:1;font-style:italic;font-weight:400;margin:16px 0 22px}
+.cert p{color:#bdbaa7;max-width:480px;margin-bottom:28px}
+.steps{list-style:none;counter-reset:s;margin-bottom:34px}
+.steps li{counter-increment:s;padding:12px 0 12px 54px;border-top:1px solid rgba(232,223,200,.12);position:relative;font-size:.92rem}
+.steps li::before{content:counter(s,upper-roman);position:absolute;left:0;font:italic 1.3rem Cormorant,serif;color:var(--brass2)}
+.diploma{border:1px solid var(--brass);padding:12px;background:#0d110f;box-shadow:0 30px 80px #000a}
+.diploma>div{border:1px solid var(--line);padding:38px 32px;text-align:center;background:radial-gradient(circle at 50% 0,#1e2822,#121814)}
+.diploma .serif{font-size:1.9rem;font-style:italic;margin:8px 0 14px}
+.diploma small{font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--brass2)}
+.seal{width:84px;height:84px;margin:22px auto 14px;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font:600 1.5rem Cormorant,serif;color:var(--brass2);box-shadow:inset 0 0 0 5px #121814,inset 0 0 0 6px var(--line)}
+.sig{font:italic 1.5rem Cormorant,serif;color:var(--bone);border-bottom:1px solid var(--line);display:inline-block;padding:0 24px 2px;margin:6px 0 26px}
+footer{position:relative;z-index:5;background:#0a0d0b;padding:40px 4vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+footer b{font:600 1.1rem Cormorant,serif;color:var(--brass2);letter-spacing:.28em}
+@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}.cert{grid-template-columns:1fr}.hero{grid-template-columns:1fr;gap:34px;align-content:end}#score{justify-self:start}nav a:not(.btn){display:none}#hud-r{display:none}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.cell.wide{grid-column:auto}.cell.wide .big{font-size:2.6rem}#hud-tl{display:none}#ctl small{display:none}}
+@media(max-height:760px){#hud-tl,#hud-r{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<div id="stage"></div>
+<div id="fallback" aria-hidden="true"><svg viewBox="0 0 1000 420" id="fb"></svg></div>
+<div class="vig"></div>
+<header><b>PALEONLABS</b><nav><a href="#collection">The Collection</a><a href="#certification">Certification</a><a class="btn" href="#certification">Request Certification</a></nav></header>
+<div class="hud" id="hud-tl">Specimen PL-0417<span>Spinal arch · reconstructed</span></div>
+<div class="hud" id="hud-r">Status<span id="hud-st">Fragments · 0%</span></div>
+<div id="tip"><b id="tip-n"></b><span id="tip-s"></span></div>
+<div id="ctl"><button class="btn" id="re">Scatter</button><small>Drag to rotate · hover a vertebra</small></div>
+
+<main>
+<section class="hero">
+  <div>
+    <span class="plate">Private Collection · Authenticated</span>
+    <h1>Unearthing the Incomputable.</h1>
+    <p>AI-powered fossil authentication and dating for collectors, auction houses, museums and paleontologists. Scattered evidence, assembled into a single verdict.</p>
+    <div class="acts"><a class="btn solid" href="#certification">Request Certification</a><a class="btn" href="#collection">Enter the Vitrines</a></div>
+  </div>
+  <aside id="score"><i></i><i></i>
+    <div class="k"><span>Composite Index</span><span>No. 01</span></div>
+    <h3>The PaleonScore</h3>
+    <div class="m"><span>Authenticity</span><b data-n="99">~0%</b><u><s data-w="99"></s></u></div>
+    <div class="m"><span>Preservation</span><b data-n="98">~0%</b><u><s data-w="98"></s></u></div>
+    <div class="m"><span>Rarity</span><b data-n="95">~0%</b><u><s data-w="95"></s></u></div>
+    <div class="ft">One grade · three measures · 99.8% verified accuracy</div>
+  </aside>
+</section>
+
+<section class="sec" id="collection">
+  <div class="sh"><h2>The Collection:<br><em>eight vitrines,</em> one verdict.</h2><p>Every instrument we use to read a specimen, mounted and labelled like the object it examines.</p></div>
+  <div class="grid">
+    <article class="cell wide"><span class="no">No. 01 · Composite Index</span><span class="fig">Fig. 1</span>
+      <div class="spec"><span class="big">~99 · ~98 · ~95</span></div>
+      <div class="label"><small>Authenticity · Preservation · Rarity</small><h3>The PaleonScore</h3><p>One composite grade for every specimen, drawn from three measures.</p></div></article>
+    <article class="cell"><span class="no">No. 02</span><span class="fig">Fig. 2</span>
+      <div class="spec"><span class="big">99.8%</span></div>
+      <div class="label"><small>Accuracy</small><h3>Verified Precision</h3><p>Measured accuracy across authentication and dating.</p></div></article>
+    <article class="cell"><span class="no">No. 03</span><span class="fig">Fig. 3</span>
+      <div class="spec"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="34"/><circle cx="48" cy="48" r="22"/><circle cx="48" cy="48" r="10"/><path d="M48 8v80M8 48h80"/></svg></div>
+      <div class="label"><small>Imaging</small><h3>X-ray Tomography</h3><p>Synchrotron CT resolving structure to 0.04μm, revealing what the surface conceals.</p></div></article>
+    <article class="cell"><span class="no">No. 04</span><span class="fig">Fig. 4</span>
+      <div class="spec"><svg viewBox="0 0 96 96"><path d="M20 70c0-30 12-48 28-48s28 18 28 48"/><path d="M34 70c0-18 6-30 14-30s14 12 14 30"/><path d="M30 80h36"/></svg></div>
+      <div class="label"><small>Analysis</small><h3>AI Authenticity Engine</h3><p>Separates genuine specimens from restoration and forgery.</p></div></article>
+    <article class="cell"><span class="no">No. 05</span><span class="fig">Fig. 5</span>
+      <div class="spec"><svg viewBox="0 0 96 96"><path d="M8 28h80M8 44h80M8 60h80M8 76h80"/><path d="M8 52c20-22 40 10 60-12l20 4"/></svg></div>
+      <div class="label"><small>Provenance</small><h3>Geological Context Mapping</h3><p>Places each specimen in its strata and setting of origin.</p></div></article>
+    <article class="cell"><span class="no">No. 06</span><span class="fig">Fig. 6</span>
+      <div class="spec"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="34"/><path d="M48 24v24l16 10"/><path d="M48 8v6M48 82v6M8 48h6M82 48h6"/></svg></div>
+      <div class="label"><small>Dating</small><h3>Carbon Dating Precision</h3><p>Age determination with exacting precision.</p></div></article>
+    <article class="cell"><span class="no">No. 07</span><span class="fig">Fig. 7</span>
+      <div class="spec"><svg viewBox="0 0 96 96"><rect x="18" y="12" width="60" height="72"/><path d="M28 30h40M28 42h40M28 54h24"/><circle cx="62" cy="66" r="8"/></svg></div>
+      <div class="label"><small>Certification</small><h3>Signed Certificate</h3><p>Digitally signed by our Chief Stratigrapher, with a full PDF report.</p></div></article>
+    <article class="cell"><span class="no">No. 08</span><span class="fig">Fig. 8</span>
+      <div class="spec"><svg viewBox="0 0 96 96"><rect x="10" y="14" width="76" height="68"/><path d="M10 32h76M34 32v50"/><path d="M42 48h34M42 60h24"/></svg></div>
+      <div class="label"><small>Catalogue</small><h3>Specimen Dashboards</h3><p>Every specimen, score and report kept together in one place.</p></div></article>
+  </div>
+</section>
+
+<section class="sec solid" id="certification">
+  <div class="cert">
+    <div>
+      <span class="plate">Acquisitions Desk</span>
+      <h2>Add certainty to your collection.</h2>
+      <p>Submit a specimen and receive a signed certificate: scored, dated, and placed in its strata, with the full report kept in your dashboard.</p>
+      <ol class="steps"><li>Submit the specimen for tomography and analysis</li><li>The engine scores authenticity, preservation and rarity</li><li>Our Chief Stratigrapher signs the certificate</li></ol>
+      <a class="btn solid" href="https://paleonlabs.com">Request Certification</a>
+    </div>
+    <div class="diploma"><div>
+      <small>PaleonLabs · Certificate of Authenticity</small>
+      <div class="serif">Specimen PL-0417</div>
+      <small>Authenticity ~99% · Preservation ~98% · Rarity ~95%</small>
+      <div class="seal">PL</div>
+      <div class="sig">Chief Stratigrapher</div><br>
+      <small>Digitally signed · PDF report attached</small>
+    </div></div>
+  </div>
+</section>
+</main>
+<footer><b>PALEONLABS</b><span>The Science of History, The Tech of Tomorrow.</span><span>© PaleonLabs</span></footer>
+
+<script>
+(function(){const s=document.getElementById('fb');let h='<line x1="40" y1="380" x2="960" y2="380" stroke="#b8924a" stroke-opacity=".5"/>';
+for(let i=0;i<22;i++){const t=i/21,x=70+t*860,y=360-Math.sin(Math.PI*t)*240,a=(Math.cos(Math.PI*t)*-30);
+h+=`<g class="v" style="animation-delay:${i*.08}s" transform="translate(${x} ${y}) rotate(${a})"><rect x="-14" y="-9" width="28" height="18" rx="4"/><path d="M0 -9v-16M-8 9q-14 30 0 56M8 9q14 30 0 56"/></g>`}
+s.innerHTML=h})();
+</script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function revealScore(){
+  const sc=$('score');sc.classList.add('on');
+  sc.querySelectorAll('[data-n]').forEach(b=>{const n=+b.dataset.n,t0=performance.now();
+    (function f(){const k=Math.min(1,(performance.now()-t0)/1800),e=1-Math.pow(1-k,3);b.textContent='~'+Math.round(n*e)+'%';if(k<1)requestAnimationFrame(f)})()});
+  sc.querySelectorAll('[data-w]').forEach(s=>s.style.width=s.dataset.w+'%');
+}
+try{
+  const THREE=await import('three');
+  const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+  const host=$('stage');
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+  host.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x101512);scene.fog=new THREE.FogExp2(0x101512,.045);
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.35;
+  const cam=new THREE.PerspectiveCamera(40,1,.1,100);
+  const key=new THREE.SpotLight(0xffe2b0,260,40,.55,.6,1.6);key.position.set(0,12,6);key.target.position.set(0,1.5,0);scene.add(key,key.target);
+  const rim=new THREE.PointLight(0x4a8c6a,60,30);rim.position.set(-9,4,-5);scene.add(rim);
+  const rim2=new THREE.PointLight(0xb8924a,50,30);rim2.position.set(9,3,-3);scene.add(rim2);
+  scene.add(new THREE.HemisphereLight(0x8aa596,0x101512,.35));
+
+  const bone=new THREE.MeshStandardMaterial({color:0xe8dfc8,roughness:.55,metalness:.05});
+  const brass=new THREE.MeshStandardMaterial({color:0xb8924a,roughness:.3,metalness:.85});
+  const dark=new THREE.MeshStandardMaterial({color:0xcfc3a4,roughness:.7,metalness:.05});
+  const rmat=new Map([bone,brass,dark].map(m=>{const c=m.clone();c.transparent=true;c.opacity=.45;return [m,c]}));
+
+  const gBody=new THREE.CylinderGeometry(.3,.34,.36,18).rotateZ(Math.PI/2);
+  const gArch=new THREE.TorusGeometry(.26,.07,10,24).rotateY(Math.PI/2);
+  const gSpine=new THREE.BoxGeometry(.1,.55,.07);
+  const gTrans=new THREE.CylinderGeometry(.045,.06,.5,8);
+  const gShard=new THREE.IcosahedronGeometry(.18,0);
+  const gRib=new THREE.TorusGeometry(1,.035,8,40,Math.PI).rotateY(Math.PI/2).rotateX(Math.PI);
+  const gCap=new THREE.SphereGeometry(.07,10,8);
+
+  function addMesh(g,m,parent,mparent,setup){
+    const a=new THREE.Mesh(g,m),b=new THREE.Mesh(g,rmat.get(m));
+    if(setup){setup(a);setup(b)}parent.add(a);mparent.add(b);return a;}
+  const world=new THREE.Group(),mirror=new THREE.Group();mirror.scale.y=-1;scene.add(world,mirror);
+  const pieces=[],hit=[];
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  const N=24,HEIGHT=3.4,SPAN=9.4;
+  const curve=t=>new THREE.Vector3((t-.5)*SPAN,.35+Math.pow(Math.sin(Math.PI*t),.85)*HEIGHT,0);
+  function mkPiece(kind,endPos,endQ,idx,delay,scaleEnd){
+    const g=new THREE.Group(),mg=new THREE.Group();world.add(g);mirror.add(mg);
+    const p={g,mg,kind,idx,delay,endPos,endQ,scale:scaleEnd,
+      sp:new THREE.Vector3(rnd(-11,11),rnd(1,9),rnd(-8,5)),sq:new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd(0,6),rnd(0,6),rnd(0,6))),
+      ph:rnd(0,6.28),f:rnd(.3,.8),spin:new THREE.Vector3(rnd(-1,1),rnd(-1,1),rnd(-1,1))};
+    pieces.push(p);return p;}
+  const Zv=new THREE.Vector3(0,0,1);
+  for(let i=0;i<N;i++){
+    const t=i/(N-1),pos=curve(t),tan=curve(Math.min(1,t+.01)).sub(curve(Math.max(0,t-.01))).normalize();
+    const y=new THREE.Vector3().crossVectors(Zv,tan).normalize();
+    const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(tan,y,Zv));
+    const sz=.75+.5*Math.sin(Math.PI*t);
+    const d=Math.abs(t-.5)*2;
+    const p=mkPiece('v',pos,q,i,d*2.2+rnd(0,.5),sz);
+    const m1=i%6===3?brass:bone;
+    const tag=o=>{o.userData.p=p};
+    addMesh(gBody,m1,p.g,p.mg,tag);addMesh(gArch,bone,p.g,p.mg,o=>{tag(o);o.position.y=.32});
+    addMesh(gSpine,dark,p.g,p.mg,o=>{tag(o);o.position.y=.72});
+    [-1,1].forEach(s=>addMesh(gTrans,bone,p.g,p.mg,o=>{tag(o);o.rotation.x=Math.PI/2;o.position.set(0,.3,s*.42)}));
+    p.g.children.forEach(c=>hit.push(c));
+    if(i>=3&&i<=N-4&&i%2===1){
+      const r=mkPiece('r',pos.clone(),q,i,d*2.2+rnd(.3,.9),1);
+      const rr=.55+1.0*Math.pow(Math.sin(Math.PI*t),.7);
+      const mm=i%4===1?bone:brass;
+      addMesh(gRib,mm,r.g,r.mg,o=>{o.scale.set(rr,Math.min(rr,pos.y*.9),rr)});
+      [-1,1].forEach(s=>addMesh(gCap,brass,r.g,r.mg,o=>o.position.set(0,0,s*rr)));
+    }
+  }
+  const shards=[];
+  for(let i=0;i<70;i++){
+    const mm=i%9===0?brass:bone;
+    const a=new THREE.Mesh(gShard,mm),b=new THREE.Mesh(gShard,rmat.get(mm));
+    const s=rnd(.25,.9);a.scale.setScalar(s);b.scale.setScalar(s);
+    const o={a,b,pos:new THREE.Vector3(rnd(-14,14),rnd(.3,10),rnd(-12,4)),v:new THREE.Vector3(rnd(-.1,.1),rnd(-.03,.05),rnd(-.05,.05)),r:new THREE.Vector3(rnd(-.5,.5),rnd(-.5,.5),rnd(-.5,.5))};
+    world.add(a);mirror.add(b);shards.push(o);}
+
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(16,64).rotateX(-Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x0c110e,roughness:.12,metalness:.1,transparent:true,opacity:.5,clearcoat:1}));
+  floor.position.y=-.005;scene.add(floor);
+  [5.5,8,11].forEach((r,k)=>{const ring=new THREE.Mesh(new THREE.RingGeometry(r,r+.015,128).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xb8924a,transparent:true,opacity:.35-.08*k}));ring.position.y=.002;scene.add(ring)});
+  [-1,1].forEach(s=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.5,16),brass);c.position.set(s*(SPAN/2+.7),.25,0);scene.add(c)});
+
+  let yaw=0,pitch=0,ty=0,tp=0,px=0,py=0,drag=false,lx=0,ly=0,mx=0,my=0;
+  const mouse=new THREE.Vector2(9,9);
+  const el=renderer.domElement;
+  el.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;el.setPointerCapture(e.pointerId)});
+  addEventListener('pointerup',()=>drag=false);
+  addEventListener('pointermove',e=>{
+    px=e.clientX/innerWidth-.5;py=e.clientY/innerHeight-.5;mouse.set(px*2,-py*2);mx=e.clientX;my=e.clientY;
+    if(drag){ty+=(e.clientX-lx)*.005;tp=Math.max(-.25,Math.min(.35,tp+(e.clientY-ly)*.003));lx=e.clientX;ly=e.clientY}});
+  const ray=new THREE.Raycaster();
+  function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  addEventListener('resize',resize);resize();
+
+  let T=reduce?99:0,dir=1;const maxD=Math.max(...pieces.map(p=>p.delay))+3.6,DUR=3.6;
+  let announced=false;
+  const ease=k=>1-Math.pow(1-k,3);
+  $('re').addEventListener('click',()=>{dir=-dir;$('re').textContent=dir>0?'Scatter':'Reassemble';
+    if(dir<0){announced=false;$('score').classList.remove('on')}});
+  const clock=new THREE.Clock();
+  const qa=new THREE.Quaternion(),tq=new THREE.Quaternion(),te=new THREE.Euler(),tmp=new THREE.Vector3();
+  const names=['Atlas','Axis','Cervical','Thoracic','Lumbar','Sacral','Caudal'];
+  let hov=null;
+  function frame(){
+    const dt=Math.min(clock.getDelta(),.05),time=clock.elapsedTime;
+    if(time>.9||reduce)T=Math.max(0,Math.min(maxD,T+dir*dt));
+    let sum=0;
+    for(const p of pieces){
+      const k=Math.max(0,Math.min(1,(T-p.delay)/DUR)),e=ease(k);sum+=k;
+      tmp.copy(p.sp).lerp(p.endPos,e);
+      const dr=1-e;
+      tmp.x+=Math.sin(time*p.f+p.ph)*.7*dr;tmp.y+=Math.cos(time*p.f*1.3+p.ph)*.5*dr;tmp.z+=Math.sin(time*p.f*.8+p.ph*2)*.6*dr;
+      qa.copy(p.sq);
+      if(k<1){const sp=dr*time*.35;te.set(p.spin.x*sp,p.spin.y*sp,p.spin.z*sp);qa.multiply(tq.setFromEuler(te))}
+      qa.slerp(p.endQ,e);
+      const sc=p.kind==='r'?(.2+.8*e):(p.scale*(.7+.3*e));
+      for(const g of [p.g,p.mg]){g.position.copy(tmp);g.quaternion.copy(qa);g.scale.setScalar(sc)}
+    }
+    const prog=sum/pieces.length;
+    for(const s of shards){
+      s.pos.addScaledVector(s.v,dt*3);
+      if(Math.abs(s.pos.x)>15)s.v.x*=-1;if(s.pos.y>11||s.pos.y<.3)s.v.y*=-1;if(s.pos.z>5||s.pos.z<-13)s.v.z*=-1;
+      for(const m of [s.a,s.b]){m.position.copy(s.pos);m.rotation.x+=s.r.x*dt;m.rotation.y+=s.r.y*dt}
+    }
+    const pct=Math.round(prog*100);
+    $('hud-st').textContent=(pct>=99?'Assembled':pct<=1?'Fragments':(dir>0?'Assembling':'Dispersing'))+' · '+pct+'%';
+    if(prog>.985&&!announced&&dir>0){announced=true;revealScore();key.intensity=520}
+    key.intensity+=(260-key.intensity)*Math.min(1,dt*1.5);
+    yaw+=((ty+px*.35)-yaw)*Math.min(1,dt*3);pitch+=((tp-py*.12)-pitch)*Math.min(1,dt*3);
+    const scr=Math.min(1,scrollY/innerHeight);
+    const R=(innerWidth<700?21:15.5)+scr*3;
+    const ang=yaw+Math.sin(time*.1)*.05;
+    cam.position.set(Math.sin(ang)*R,2.4+pitch*8+scr*1.2,Math.cos(ang)*R);
+    cam.lookAt(0,1.9-scr*.5,0);
+    host.style.opacity=Math.max(.18,1-scr*.8);
+    if(prog>.9&&!drag&&scr<.5){ray.setFromCamera(mouse,cam);const h=ray.intersectObjects(hit,false)[0];
+      if(h){const p=h.object.userData.p;if(hov!==p){hov=p;
+        const n=p.idx;const reg=n<2?names[n]:n<8?names[2]:n<16?names[3]:n<21?names[4]:n<23?names[5]:names[6];
+        $('tip-n').textContent=reg+' · V'+String(n+1).padStart(2,'0');
+        $('tip-s').textContent='Authenticated · Fig. '+(n%8+1)}
+        const t_=$('tip');t_.style.left=mx+'px';t_.style.top=my+'px';t_.style.opacity=1;el.style.cursor='pointer'}
+      else{hov=null;$('tip').style.opacity=0;el.style.cursor=''}}
+    else $('tip').style.opacity=0;
+    renderer.render(scene,cam);requestAnimationFrame(frame);
+  }
+  frame();
+}catch(err){
+  console.warn('WebGL unavailable, using fallback',err);
+  document.body.classList.add('nofx');
+  $('hud-st').textContent='Assembled · 100%';
+  setTimeout(revealScore,1800);
+}
+</script>
+</body></html>
