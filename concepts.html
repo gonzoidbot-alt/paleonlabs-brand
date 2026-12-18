@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaleonLabs — Brand Concept Selector</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Helvetica Neue', -apple-system, sans-serif;
+    background: #0e0f11; color: #e8e6e1;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 3rem 1.5rem;
+  }
+  .kicker { font-size: 0.75rem; letter-spacing: 0.3em; color: #c9a86a; margin-bottom: 1rem; text-transform: uppercase; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin-bottom: 0.5rem; text-align: center; }
+  .sub { color: #9a978f; margin-bottom: 3rem; font-size: 0.95rem; text-align: center; max-width: 640px; line-height: 1.6; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; width: 100%; max-width: 1080px; }
+  a.card { display: block; padding: 1.8rem; border: 1px solid #2e3134; border-radius: 10px; text-decoration: none; color: inherit; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; }
+  a.card:hover { transform: translateY(-4px); border-color: #c9a86a; box-shadow: 0 10px 40px rgba(201,168,106,0.1); }
+  .num { font-size: 0.7rem; letter-spacing: 0.2em; color: #c9a86a; margin-bottom: 0.8rem; }
+  .card h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+  .card p { font-size: 0.85rem; color: #9a978f; line-height: 1.5; }
+  .swatches { display: flex; gap: 6px; margin-top: 1.2rem; }
+  .swatch { width: 22px; height: 22px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.12); }
+  footer { margin-top: 3rem; font-size: 0.8rem; color: #6a6d71; }
+</style></head>
+<body>
+<div class="kicker">PaleonLabs.com · 10 brand concepts</div>
+<h1>Pick the next face of PaleonLabs</h1>
+<p class="sub">Ten distinct design languages for the AI fossil-authentication lab. Every concept is a full landing page with real copy. Reference site: paleonlabs.com (dark navy + gold). Reference deck said don't over-commit to that style — so half of these leave it behind entirely.</p>
+<div class="grid" id="grid"></div>
+<footer>Concepts v01–v10 · built with GPT-6 · each is a self-contained page</footer>
+<script>
+const V = [
+ ["v01-gallery-plate.html","01 · Gallery Plate","Museum-grade light. Engraved natural-history folio, specimen as numbered plate.",["#F7F4EE","#1B1B18","#8a7f6a"]],
+ ["v02-field-terminal.html","02 · Field Terminal","Dig-site terminal. Monospace, topographic contours, field-log entries.",["#191512","#C9A86A","#5A6E4E"]],
+ ["v03-strata.html","03 · Strata","Brutalist geology. Sediment layers, oversized grotesque numerals as monuments.",["#EDE8DE","#131313","#B0562F"]],
+ ["v04-dark-observatory.html","04 · Dark Observatory","Their current look, evolved past it. True black, champagne hairlines, orbital PaleonScore.",["#0A0A0C","#E8D5A8","#6FC4B9"]],
+ ["v05-auction-house.html","05 · Auction House","Christie's lot catalog. Oxblood, parchment, wax-seal certification.",["#3B1414","#F0E6D2","#C9A86A"]],
+ ["v06-tomography.html","06 · Tomography","The scan as design. CT slices, scan-line sweeps, measurement leader lines.",["#07090B","#7FE3D0","#F0E6D2"]],
+ ["v07-editorial.html","07 · Paleoritical","Science feature, not an ad. Cream paper, pull-quotes, field-note datelines.",["#F4F1E8","#161412","#4E6E58"]],
+ ["v08-chalk-and-bone.html","08 · Chalk and Bone","Naturalist's notebook. Bone white, moss green, soft organic shapes.",["#FAF7F0","#5C7350","#C4A96A"]],
+ ["v09-cabinet.html","09 · Cabinet","Collector's vitrine corridor. Green-black, brass rules, museum labels.",["#101512","#B08D57","#EDE8DE"]],
+ ["v10-signal.html","10 · Signal","Radical minimal. Pure white, signal orange, one typeface, a counting number.",["#FFFFFF","#131313","#FF5A1F"]],
+];
+document.getElementById('grid').innerHTML = V.map(v =>
+ `<a class="card" href="variants/${v[0]}"><div class="num">${v[1].split(' ·')[0]}</div><h2>${v[1].split('· ').slice(1).join('· ')}</h2><p>${v[2]}</p><div class="swatches">${v[3].map(c=>`<div class="swatch" style="background:${c}"></div>`).join('')}</div></a>`).join('');
+</script>
+</body></html>
